@@ -14,3 +14,21 @@ data/status.json
 data/sync.lock
 data/edge-*/
 *.log
+
+# Local build, QA and generated review artifacts
+*.zip
+after-reset.png
+flame-mid.png
+match-*.png
+data/pad-check-*.jpg
+data/completed-lineup-*.png
+data/poster-review/
+data/poster-sheets/
+data/rematch-sheets/
+data/rematch-vertical/
+data/source-vertical-sheets/
+data/source-vertical/
+data/vertical-face-x.json
+data/webview/
+audio-export/
+build-assets/sign-local.ps1

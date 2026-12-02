@@ -2,7 +2,15 @@
    KPL BP Studio — visual system
    Dark broadcast / coach-room aesthetic, gold + side colours.
    ========================================================= */
+@font-face {
+  font-family: "KPL Xing Shu";
+  src: url("assets/fonts/ZhiMangXing-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
+  --xing-shu: "KPL Xing Shu", "KaiTi", "STKaiti", cursive;
   --bg: #070b12;
   --bg-2: #0a101a;
   --panel: #0f1724;
@@ -64,7 +72,7 @@ h1, h2, h3, h4, p { margin: 0; }
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: -3;
+  z-index: -1;
   background-image:
     linear-gradient(rgba(126, 155, 196, .035) 1px, transparent 1px),
     linear-gradient(90deg, rgba(126, 155, 196, .035) 1px, transparent 1px);
@@ -73,7 +81,7 @@ h1, h2, h3, h4, p { margin: 0; }
 }
 .bg-glow {
   position: fixed;
-  z-index: -2;
+  z-index: -1;
   width: 720px;
   height: 520px;
   border-radius: 50%;
@@ -2046,24 +2054,17 @@ body.match-mode .hero-card { cursor: crosshair; }
   .match-hud-brand b { display: none; }
 }
 
-/* Dynamic finals backdrop and full-screen B/P picker */
+/* Dynamic finals backdrop — 真实视频背景，普通/比赛模式共用 */
 .match-backdrop {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 18%, rgba(255,225,160,.30), transparent 42%),
-    radial-gradient(ellipse at 10% 80%, rgba(194,137,48,.22), transparent 48%),
-    linear-gradient(145deg, #0b0d12 0%, #1a140b 46%, #080a0f 100%);
+  position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden;
+  background: #070b12;
 }
-.match-backdrop::before,
-.match-backdrop::after {
-  content: ""; position: absolute; inset: -35%;
+.match-backdrop-veil {
+  position: absolute; inset: 0; z-index: 1;
   background:
-    conic-gradient(from 20deg at 50% 50%, transparent 0 12%, rgba(255,215,130,.08) 18%, transparent 27% 52%, rgba(255,225,160,.10) 60%, transparent 72%),
-    repeating-linear-gradient(118deg, transparent 0 44px, rgba(255,220,150,.035) 45px 47px, transparent 48px 90px);
-  filter: blur(22px); animation: matchBackdropTurn 38s linear infinite;
+    linear-gradient(180deg, rgba(7,11,18,.74) 0%, rgba(7,11,18,.60) 46%, rgba(7,11,18,.82) 100%),
+    radial-gradient(ellipse at center, rgba(7,11,18,.30) 38%, rgba(7,11,18,.86) 100%);
 }
-.match-backdrop::after { animation-direction: reverse; animation-duration: 55s; opacity: .55; }
-@keyframes matchBackdropTurn { to { transform: rotate(360deg); } }
 body.match-mode .bg-grid, body.match-mode .bg-glow { display: none; }
 body.match-mode #app { position: relative; z-index: 1; }
 body.match-picking .draft-main {
@@ -2113,4 +2114,2005 @@ body.match-picking .draft-scoreboard { margin-top: 8px; }
 @media (max-width: 760px) {
   body.match-picking .draft-main > .pool-panel { max-height: 48vh; }
   body.match-picking .draft-main > .pool-panel .hero-grid { max-height: calc(48vh - 105px); }
+}
+
+/* =========================================================
+   KPL 2026 年度总决赛皮肤 · 敢逐云霄志
+   仅作用于 body.match-mode，普通模式保持原样
+   ========================================================= */
+:root {
+  --kpl-cream: #f3ede0;
+  --kpl-cream-2: #e7decc;
+  --kpl-cream-3: #d8ccb5;
+  --kpl-ink: #2a2318;
+  --kpl-ink-2: #574a34;
+  --kpl-gold: #b8944f;
+  --kpl-gold-2: #9a7638;
+  --kpl-blue: #2f6fd0;
+  --kpl-red: #c84052;
+  --kpl-green: #2e8f72;
+}
+
+/* ---- 动态背景视频：比赛模式遮罩较浅，视频清晰 ---- */
+body.match-mode .match-backdrop { background: #080a10; }
+body.match-mode .match-backdrop-veil {
+  background:
+    linear-gradient(180deg, rgba(6,8,13,.42) 0%, rgba(6,8,13,.16) 30%, rgba(6,8,13,.34) 68%, rgba(6,8,13,.72) 100%),
+    radial-gradient(ellipse at center, transparent 54%, rgba(5,7,11,.66) 100%);
+}
+.match-backdrop-video {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+/* ---- 顶部 HUD：米白金信息条 ---- */
+body.match-mode #app { padding-top: 52px; }
+body.match-mode .match-hud.kpl-hud {
+  padding: 0; min-height: 0; color: var(--kpl-ink);
+  background: linear-gradient(180deg, #f7f2e7 0%, #ece3d2 100%);
+  border-bottom: 2px solid var(--kpl-gold);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  backdrop-filter: none; overflow: hidden;
+}
+body.match-mode .match-hud.kpl-hud::before { display: none; }
+.kpl-hud-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 7px 20px;
+  background: linear-gradient(180deg, #f7f2e7, #ece3d2);
+  font-size: 10px; letter-spacing: .06em; color: var(--kpl-ink-2);
+}
+.kpl-hud-title { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.kpl-hud-title b { color: var(--kpl-gold-2); font-weight: 700; }
+.kpl-hud-emblem {
+  width: 15px; height: 17px; flex: 0 0 auto;
+  background: linear-gradient(160deg, #d9ba7a, var(--kpl-gold-2));
+  clip-path: polygon(50% 0, 100% 22%, 92% 78%, 50% 100%, 8% 78%, 0 22%);
+}
+.kpl-hud-tools { display: flex; gap: 6px; pointer-events: auto; }
+.kpl-hud-tools button {
+  padding: 4px 11px; border: 1px solid #a99263; border-radius: 4px;
+  background: rgba(255,255,255,.55); color: var(--kpl-ink-2);
+  font-size: 10px; cursor: pointer;
+}
+.kpl-hud-tools button:hover { background: #fff; border-color: var(--kpl-gold-2); color: var(--kpl-ink); }
+
+.kpl-hud-main {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; gap: 18px; padding: 8px 24px;
+}
+.kpl-hud-team { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.kpl-hud-team.blue { color: var(--kpl-blue); }
+.kpl-hud-team.red { justify-content: flex-end; color: var(--kpl-red); }
+.kpl-team-logo { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; }
+.kpl-logo-img { width: 48px; height: 48px; object-fit: contain; }
+.kpl-logo-fallback {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  border: 1px solid var(--kpl-gold); border-radius: 8px;
+  background: rgba(184,148,79,.14); color: var(--kpl-gold-2);
+  font-size: 11px; font-weight: 700;
+}
+.kpl-team-name {
+  font-size: 22px; font-weight: 800; color: var(--kpl-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kpl-team-score { font-size: 36px; font-weight: 800; line-height: 1; }
+.kpl-hud-team.blue .kpl-team-score { color: var(--kpl-blue); }
+.kpl-hud-team.red .kpl-team-score { color: var(--kpl-red); }
+.kpl-hud-clock { display: flex; align-items: center; gap: 14px; min-width: 196px; justify-content: center; }
+.kpl-clock-num {
+  font-family: var(--display); font-size: 54px; font-weight: 800; line-height: 1;
+  color: var(--kpl-ink); min-width: 66px; text-align: center;
+}
+.kpl-clock-meta { text-align: left; }
+.kpl-clock-meta em {
+  display: block; font-style: normal; font-weight: 800;
+  font-size: 14px; letter-spacing: .08em; color: var(--kpl-ink-2);
+}
+.kpl-clock-meta small { display: block; font-size: 9px; color: #8a7a5e; }
+.kpl-hud.is-urgent { border-bottom-color: var(--kpl-red); }
+.kpl-hud.is-urgent .kpl-clock-num { color: #d9303e; animation: kplUrgentPulse 1s infinite; }
+@keyframes kplUrgentPulse { 50% { opacity: .5; } }
+.kpl-hud.is-peak { border-bottom-color: var(--kpl-green); }
+.kpl-hud.is-peak .kpl-clock-meta em { color: var(--kpl-green); }
+
+/* ---- BP 棋盘：米白面板 ---- */
+body.match-mode .draft-scoreboard { gap: 10px; }
+body.match-mode .side-panel {
+  background: linear-gradient(180deg, var(--kpl-cream), var(--kpl-cream-2));
+  border: 1px solid var(--kpl-gold); border-radius: 10px;
+  color: var(--kpl-ink); padding: 10px 12px;
+}
+body.match-mode .side-blue { --side-color: var(--kpl-blue); }
+body.match-mode .side-red { --side-color: var(--kpl-red); }
+body.match-mode .side-panel::after { display: none; }
+body.match-mode .side-badge {
+  background: color-mix(in srgb, var(--side-color) 16%, transparent);
+  color: var(--side-color);
+}
+body.match-mode .team-picker img { filter: none; }
+body.match-mode .team-picker .team-select { color: var(--kpl-ink); font-size: 14px; }
+body.match-mode .side-record { color: var(--kpl-ink-2); }
+body.match-mode .side-record b { color: var(--kpl-ink); }
+body.match-mode .ban-label { color: var(--kpl-gold-2); }
+body.match-mode .ban-slot {
+  width: 34px; height: 34px; border: 1px solid var(--kpl-gold);
+  border-radius: 5px; background: rgba(255,255,255,.5);
+}
+body.match-mode .ban-slot img { filter: grayscale(1) brightness(.5); }
+body.match-mode .ban-slot .ban-x { color: var(--kpl-red); font-size: 18px; }
+body.match-mode .ban-slot .slot-order,
+body.match-mode .pick-slot .slot-order {
+  background: var(--kpl-gold); color: #fff;
+}
+body.match-mode .pick-slots { gap: 7px; }
+body.match-mode .pick-slot {
+  height: 118px; border: 1px solid var(--kpl-gold); border-radius: 8px;
+  background: rgba(255,255,255,.45);
+}
+body.match-mode .pick-slot .pick-shade {
+  background: linear-gradient(180deg, transparent 38%, rgba(40,30,15,.86));
+}
+body.match-mode .pick-slot .pick-role {
+  background: rgba(42,35,24,.85); color: #e8d9b8;
+}
+body.match-mode .pick-slot .pick-name { color: #fff; }
+body.match-mode .pick-slot.is-empty {
+  border-style: dashed; background: rgba(255,255,255,.28);
+}
+body.match-mode .phase-panel {
+  background: linear-gradient(180deg, var(--kpl-cream), var(--kpl-cream-2));
+  border: 1px solid var(--kpl-gold); border-radius: 10px; color: var(--kpl-ink);
+}
+body.match-mode .phase-panel::before { border-color: rgba(140,110,60,.3); }
+body.match-mode .phase-kicker { color: #8a7a5e; }
+body.match-mode .phase-step { color: var(--kpl-ink); }
+body.match-mode .phase-name { color: var(--kpl-gold-2); }
+body.match-mode .phase-action {
+  background: rgba(255,255,255,.5); border-color: var(--kpl-gold); color: var(--kpl-ink);
+}
+body.match-mode .phase-action.is-blue { color: var(--kpl-blue); }
+body.match-mode .phase-action.is-red { color: var(--kpl-red); }
+body.match-mode .phase-action.is-done { color: var(--kpl-green); }
+body.match-mode .phase-dot { background: rgba(140,110,60,.3); }
+body.match-mode .phase-dot.done { background: var(--kpl-gold); }
+body.match-mode .phase-dot.current { background: var(--kpl-gold-2); }
+body.match-mode .peak-title { color: var(--kpl-green); }
+body.match-mode .peak-rule { color: var(--kpl-ink-2); }
+body.match-mode .no-ban-line {
+  border-color: rgba(46,143,114,.4); background: rgba(46,143,114,.08); color: var(--kpl-ink-2);
+}
+body.match-mode .no-ban-mark { color: var(--kpl-green); }
+body.match-mode .peak-side-btn {
+  background: rgba(255,255,255,.45); border-color: var(--kpl-gold); color: var(--kpl-ink-2);
+}
+body.match-mode .peak-side-btn.is-active.blue { color: var(--kpl-blue); border-color: var(--kpl-blue); }
+body.match-mode .peak-side-btn.is-active.red { color: var(--kpl-red); border-color: var(--kpl-red); }
+body.match-mode .global-used,
+body.match-mode .side-foot { color: var(--kpl-ink-2); }
+body.match-mode .global-used-label,
+body.match-mode .global-used-empty,
+body.match-mode .global-used-more { color: #8a7a5e; }
+body.match-mode .side-foot { border-top-color: rgba(140,110,60,.25); }
+body.match-mode .side-foot b { color: var(--kpl-ink-2); }
+
+/* ---- 英雄池：米白面板，与 BP 棋盘同色调 ---- */
+body.match-mode .pool-panel {
+  background: linear-gradient(180deg, var(--kpl-cream), var(--kpl-cream-2));
+  border: 1px solid var(--kpl-gold); border-radius: 12px;
+  box-shadow: 0 14px 50px rgba(0,0,0,.35);
+  color: var(--kpl-ink);
+}
+body.match-mode .pool-title { color: var(--kpl-ink); }
+body.match-mode .pool-meta { color: var(--kpl-ink-2); }
+body.match-mode .role-filter { background: transparent; }
+body.match-mode .search-box input {
+  background: rgba(255,255,255,.65); border-color: var(--kpl-gold); color: var(--kpl-ink);
+}
+body.match-mode .search-box svg { color: var(--kpl-gold-2); }
+body.match-mode .control-select {
+  background: rgba(255,255,255,.65); border-color: var(--kpl-gold); color: var(--kpl-ink);
+}
+body.match-mode .filter-chip { color: var(--kpl-ink-2); }
+body.match-mode .filter-chip:hover { color: var(--kpl-ink); background: rgba(184,148,79,.14); }
+body.match-mode .filter-chip.is-active { background: var(--kpl-gold); color: #fff; }
+body.match-mode .hero-card {
+  border: 1px solid var(--kpl-gold); background: rgba(255,255,255,.4);
+}
+body.match-mode .hero-card:hover {
+  border-color: var(--kpl-gold-2); box-shadow: 0 8px 18px rgba(90,70,30,.25);
+}
+body.match-mode .hero-card.avatar-card .hero-avatar { background: #e6ddcb; }
+body.match-mode .hero-card.is-used { opacity: .45; }
+body.match-mode .hero-card.avatar-card .used-label { background: rgba(240,234,222,.55); }
+body.match-mode .hero-card .used-label { color: var(--kpl-ink); text-shadow: none; }
+body.match-mode .hero-card.is-banned .used-label { color: var(--kpl-red); }
+body.match-mode .hero-card.is-picked .used-label,
+body.match-mode .hero-card.is-picked-red .used-label { color: var(--kpl-blue); }
+
+/* ---- 响应式 ---- */
+@media (max-width: 1100px) {
+  body.match-mode .kpl-team-name { font-size: 17px; }
+  body.match-mode .kpl-team-score { font-size: 28px; }
+  body.match-mode .kpl-clock-num { font-size: 42px; }
+}
+@media (max-width: 760px) {
+  body.match-mode #app { padding-top: 86px; }
+  body.match-mode .kpl-hud-top { padding: 5px 10px; font-size: 9px; }
+  body.match-mode .kpl-hud-main { padding: 6px 10px; gap: 8px; }
+  body.match-mode .kpl-team-logo,
+  body.match-mode .kpl-logo-img,
+  body.match-mode .kpl-logo-fallback { width: 34px; height: 34px; }
+  body.match-mode .kpl-team-name { font-size: 13px; }
+  body.match-mode .kpl-team-score { font-size: 22px; }
+  body.match-mode .kpl-hud-clock { min-width: 0; gap: 8px; }
+  body.match-mode .kpl-clock-num { font-size: 30px; min-width: 40px; }
+  body.match-mode .kpl-clock-meta small { display: none; }
+}
+
+/* =========================================================
+   一屏紧凑布局：比赛模式全部内容在视口内展开，无需页面滚动
+   ========================================================= */
+body.match-mode #seasonStrip { display: none; }
+body.match-mode #app { padding-top: 52px; padding-bottom: 0; }
+body.match-mode #draftPage {
+  height: calc(100vh - 52px);
+  display: flex; flex-direction: column;
+  overflow: hidden; gap: 8px;
+}
+body.match-mode #draftPage > .page-head { display: none; }
+body.match-mode #draftPage > #seriesBar { order: 1; flex: 0 0 auto; }
+body.match-mode #draftPage > .draft-main { order: 2; flex: 1 1 auto; min-height: 0; margin: 0; }
+body.match-mode #draftPage > .draft-scoreboard { order: 3; flex: 0 0 auto; }
+
+/* 系列赛条：只保留小局进度 + 胜方选择，米白面板 */
+body.match-mode #seriesBar > .series-bar.panel {
+  padding: 7px 10px; border-radius: 10px; margin: 0;
+  background: linear-gradient(180deg, var(--kpl-cream), var(--kpl-cream-2));
+  border: 1px solid var(--kpl-gold); color: var(--kpl-ink);
+}
+body.match-mode .series-top,
+body.match-mode .series-hint { display: none; }
+body.match-mode .series-games {
+  gap: 6px; margin-top: 0; padding: 0; border: 0; background: transparent; overflow: visible;
+}
+body.match-mode .series-game-chip {
+  padding: 4px 7px; border-radius: 6px; min-height: 0; min-width: 0; gap: 2px;
+  border: 1px solid var(--kpl-gold); background: rgba(255,255,255,.45);
+}
+body.match-mode .series-game-chip .game-no { font-size: 10px; color: var(--kpl-gold-2); }
+body.match-mode .series-game-chip .game-label { font-size: 8px; color: var(--kpl-ink); }
+body.match-mode .series-game-chip .game-state { font-size: 8px; color: var(--kpl-ink-2); }
+body.match-mode .series-game-chip.is-current { background: rgba(184,148,79,.2); }
+body.match-mode .series-result-row { margin-top: 6px; gap: 10px; }
+body.match-mode .series-score { display: none; }
+body.match-mode .winner-picker { gap: 6px; }
+body.match-mode .winner-title { font-size: 9px; color: var(--kpl-ink-2); }
+body.match-mode .winner-btn { padding: 3px 10px; border-radius: 6px; border-color: var(--kpl-gold); background: rgba(255,255,255,.45); }
+body.match-mode .winner-btn b { font-size: 10px; font-weight: 700; color: var(--kpl-ink); }
+body.match-mode .winner-btn .winner-side { font-size: 9px; }
+body.match-mode .winner-btn.blue.is-selected { color: var(--kpl-blue); border-color: var(--kpl-blue); }
+body.match-mode .winner-btn.red.is-selected { color: var(--kpl-red); border-color: var(--kpl-red); }
+body.match-mode .series-champion { font-size: 11px; color: var(--kpl-gold-2); }
+body.match-mode .series-result-tip { font-size: 10px; color: var(--kpl-ink-2); }
+
+/* 英雄池：填满中部，网格内部滚动 */
+body.match-mode .draft-main {
+  display: grid; align-items: stretch; margin-top: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+body.match-mode .draft-main > .pool-panel {
+  height: 100%; min-height: 0; max-height: none;
+  display: flex; flex-direction: column;
+  padding: 9px 11px;
+  background: linear-gradient(180deg, var(--kpl-cream), var(--kpl-cream-2));
+  border: 1px solid var(--kpl-gold);
+}
+body.match-mode .pool-head { gap: 10px; }
+body.match-mode .pool-head .pool-title { font-size: 14px; }
+body.match-mode .pool-meta { font-size: 9px; }
+body.match-picking .draft-main > .pool-panel .hero-grid {
+  flex: 1 1 auto; min-height: 0; max-height: none;
+  margin-top: 8px; overflow-y: auto;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+}
+body.match-mode .coach-panel { display: none; }
+
+/* BP 棋盘：压缩槽位与间距 */
+body.match-mode .draft-scoreboard { gap: 8px; margin: 0; }
+body.match-mode .side-panel { padding: 7px 9px; border-radius: 8px; }
+body.match-mode .team-picker { gap: 6px; margin-bottom: 5px; }
+body.match-mode .team-picker .team-select { font-size: 12px; }
+body.match-mode .ban-label { font-size: 9px; }
+body.match-mode .ban-slot { width: 28px; height: 28px; border-radius: 4px; }
+body.match-mode .ban-slot .ban-x { font-size: 14px; }
+body.match-mode .pick-slots { gap: 5px; }
+body.match-mode .pick-slot { height: 82px; border-radius: 6px; }
+body.match-mode .side-foot { margin-top: 5px; padding-top: 5px; font-size: 9px; }
+body.match-mode .phase-panel { padding: 8px 10px; border-radius: 8px; }
+body.match-mode .phase-name { font-size: 13px; }
+body.match-mode .phase-step { font-size: 11px; }
+body.match-mode .peak-rule { font-size: 9px; }
+
+/* 音乐弹窗：开关按钮 */
+.match-music-switch {
+  margin-top: 12px; width: 100%; padding: 9px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: rgba(255,255,255,.03); color: var(--muted);
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.match-music-switch:hover { border-color: var(--gold); }
+.match-music-switch.is-on {
+  border-color: var(--gold); background: rgba(231,185,105,.12); color: var(--gold-2);
+}
+
+/* =========================================================
+   2026 年度总决赛 · 中央计分倒计时面板（BP 棋盘中间列）
+   ========================================================= */
+body.match-mode .match-center {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 8px; padding: 10px 12px; text-align: center;
+  background: linear-gradient(180deg, #f7f2e7, #ece3d2);
+}
+
+/* 顶部计分 */
+.mc-score { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px; }
+.mc-team { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.mc-blue { justify-content: flex-start; }
+.mc-red { justify-content: flex-end; }
+.mc-logo { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; }
+.mc-logo img { width: 34px; height: 34px; object-fit: contain; }
+.mc-logo-fallback {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(184,148,79,.14); color: var(--kpl-gold-2);
+  font-size: 10px; font-weight: 700;
+}
+.mc-name {
+  font-size: 13px; font-weight: 800; color: var(--kpl-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mc-point { font-size: 26px; font-weight: 800; line-height: 1; }
+.mc-blue .mc-point { color: var(--kpl-blue); }
+.mc-red .mc-point { color: var(--kpl-red); }
+.mc-crest { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.mc-crest-mark { font-size: 9px; font-weight: 800; letter-spacing: .1em; color: var(--kpl-gold-2); }
+.mc-vs { font-size: 10px; font-weight: 800; color: var(--kpl-ink-2); }
+
+/* 中央倒计时：倒计时条在数字上方 */
+.mc-clock { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 4px 0; }
+.mc-clock-bar {
+  width: 100%; height: 6px; border-radius: 3px;
+  background: rgba(140,110,60,.22); overflow: hidden;
+  border: 1px solid rgba(140,110,60,.3);
+}
+.mc-clock-bar i {
+  display: block; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--kpl-gold-2), var(--kpl-gold));
+  transition: width .2s linear;
+}
+.mc-clock-num {
+  font-family: var(--display); font-size: 52px; font-weight: 800;
+  line-height: 1; color: var(--kpl-ink); min-width: 64px;
+}
+.mc-clock-meta { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.mc-clock-meta em {
+  font-style: normal; font-weight: 800; font-size: 13px;
+  letter-spacing: .08em; color: var(--kpl-gold-2);
+}
+.mc-clock-meta small { font-size: 9px; color: #8a7a5e; }
+
+/* 进度点 */
+.mc-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
+.match-center .phase-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(140,110,60,.3); }
+.match-center .phase-dot.done { background: var(--kpl-gold); }
+.match-center .phase-dot.current { background: var(--kpl-gold-2); box-shadow: 0 0 6px rgba(184,148,79,.6); }
+
+/* 巅峰切换 */
+.mc-peak-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.match-center .peak-side-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px; border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(255,255,255,.45); color: var(--kpl-ink-2); font-size: 10px;
+}
+.match-center .peak-side-btn b { font-size: 12px; }
+.match-center .peak-side-btn.is-active.blue { color: var(--kpl-blue); border-color: var(--kpl-blue); }
+.match-center .peak-side-btn.is-active.red { color: var(--kpl-red); border-color: var(--kpl-red); }
+
+/* 状态提示 + 控制按钮 */
+.mc-state-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--kpl-green); }
+.mc-state-note svg { width: 14px; height: 14px; }
+.mc-controls { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; }
+.match-center .mc-controls .icon-btn {
+  width: 34px; height: 32px; display: grid; place-items: center;
+  border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(255,255,255,.5); color: var(--kpl-ink-2);
+}
+.match-center .mc-controls .icon-btn svg { width: 16px; height: 16px; }
+.match-center .mc-controls .btn { padding: 6px 12px; }
+
+/* 行动方配色与紧急状态 */
+.match-center.is-blue .mc-clock-meta em { color: var(--kpl-blue); }
+.match-center.is-red .mc-clock-meta em { color: var(--kpl-red); }
+.match-center.is-urgent .mc-clock-bar i { background: linear-gradient(90deg, #e05060, var(--kpl-red)); }
+.match-center.is-urgent .mc-clock-num { color: var(--kpl-red); animation: kplUrgentPulse 1s infinite; }
+.match-center.is-peak .mc-clock-meta em { color: var(--kpl-green); }
+
+/* =========================================================
+   增大 BP 英雄头像与 UI 尺寸（仍保持一屏无滚动）
+   ========================================================= */
+body.match-mode .match-picking .draft-main > .pool-panel .hero-grid,
+body.match-mode .draft-main > .pool-panel .hero-grid {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+body.match-mode .pick-slot { height: 96px; }
+body.match-mode .ban-slot { width: 32px; height: 32px; }
+
+/* =========================================================
+   视频2 风格 · 横向 BP 信息条（比赛模式）
+   ========================================================= */
+.draft-scoreboard {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.kpl-bp-wrap { display: flex; flex-direction: column; gap: 8px; }
+.kpl-bp-bar {
+  color: var(--kpl-ink);
+  border: 1px solid var(--kpl-gold);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f7f2e7 0%, #efe6d5 100%);
+  box-shadow: 0 12px 32px rgba(0,0,0,.38);
+}
+
+/* 顶部计分条 */
+.kbb-scoreline {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(184,148,79,.4);
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+}
+.kbb-mini { display: flex; align-items: center; gap: 5px; }
+.kbb-mini-red { justify-content: flex-end; }
+.kbb-mini-slot {
+  width: 30px; height: 30px; padding: 0; flex: 0 0 auto;
+  border-radius: 5px; overflow: hidden; position: relative;
+  border: 1px solid var(--kpl-gold);
+  background: linear-gradient(160deg, #d9ba7a, #b8944f);
+}
+.kbb-mini-slot img { width: 100%; height: 100%; object-fit: cover; }
+.kbb-mini-slot.is-empty {
+  background: rgba(184,148,79,.16);
+  border-color: rgba(184,148,79,.45);
+}
+.kbb-noban { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--kpl-gold-2); }
+
+.kbb-tname { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kbb-tname-blue { justify-content: flex-end; }
+.kbb-tname-red { flex-direction: row-reverse; justify-content: flex-end; }
+.kbb-tname span {
+  font-size: 15px; font-weight: 800;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kbb-logo { width: 30px; height: 30px; flex: 0 0 auto; }
+.kbb-logo img { width: 30px; height: 30px; object-fit: contain; }
+.kbb-logo-fallback {
+  width: 30px; height: 30px; display: grid; place-items: center;
+  border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(184,148,79,.14); color: var(--kpl-gold-2);
+  font-size: 9px; font-weight: 800;
+}
+.kbb-vs { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kbb-point { font-size: 26px; font-weight: 800; line-height: 1; }
+.kbb-point.blue { color: var(--kpl-blue); }
+.kbb-point.red { color: var(--kpl-red); }
+.kbb-vsword { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--kpl-ink-2); }
+
+/* 下方主体 */
+.kbb-body {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 200px minmax(0,1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+}
+.kbb-seats { display: flex; align-items: center; gap: 10px; }
+.kbb-seats-red { justify-content: flex-end; }
+.kbb-seat {
+  flex: 1 1 0; min-width: 0; aspect-ratio: 1; max-width: 84px;
+  border-radius: 8px; padding: 0; position: relative; overflow: hidden;
+  display: grid; place-items: center;
+  border: 1px solid rgba(184,148,79,.4);
+  background: rgba(255,255,255,.4);
+}
+.kbb-seat img { width: 100%; height: 100%; object-fit: cover; }
+.kbb-seat-icon { font-size: 12px; font-weight: 800; color: var(--kpl-ink-2); }
+.kbb-seat-icon.is-pending { color: var(--kpl-ink-2); }
+.kbb-seat.is-current {
+  border-color: var(--kpl-gold-2);
+  background: linear-gradient(160deg, #e3c383, #c9a25c);
+  animation: kbbSeatGlow 1.4s ease-in-out infinite;
+}
+.kbb-seat.is-current .kbb-seat-icon { color: #4a3a1c; }
+@keyframes kbbSeatGlow {
+  0%,100% { box-shadow: 0 0 0 2px rgba(217,186,122,.5), 0 6px 16px rgba(184,148,79,.4); }
+  50% { box-shadow: 0 0 0 3px rgba(217,186,122,.85), 0 6px 22px rgba(184,148,79,.65); }
+}
+.kbb-seat.is-just { animation: kbbSeatPop .5s ease; }
+@keyframes kbbSeatPop {
+  0% { transform: scale(.6); opacity: 0; }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 竖版海报座位（普通/比赛模式统一） */
+.kbb-seat {
+  aspect-ratio: 3 / 4; max-width: 78px; border-radius: 9px;
+}
+.kbb-seat .kbb-poster {
+  width: 100%; height: 100%; object-fit: cover; object-position: center top;
+  display: block;
+}
+.kbb-seat .kbb-poster.is-fallback { object-position: center; }
+.kbb-seat.is-poster-seat.is-just { animation: kbbPosterIn .65s cubic-bezier(.2,.8,.25,1); }
+.kbb-seat.is-poster-seat.is-just .kbb-poster { animation: kbbPosterImg .65s cubic-bezier(.2,.8,.25,1); }
+@keyframes kbbPosterIn {
+  0% { transform: translateY(26px) scale(.92); opacity: 0; }
+  60% { transform: translateY(-3px) scale(1.02); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes kbbPosterImg {
+  0% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* 空 seat 分路标志 */
+.kbb-seat .kbb-lane-icon {
+  width: 50%; height: auto; object-fit: contain;
+  opacity: .85;
+}
+.kbb-seat.is-current .kbb-lane-icon { opacity: 1; }
+
+/* 中央倒计时 */
+.kbb-center { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.kbb-clock-bar {
+  width: 100%; height: 6px; border-radius: 3px; overflow: hidden;
+  background: rgba(140,110,60,.2);
+  border: 1px solid rgba(140,110,60,.28);
+}
+.kbb-clock-bar i {
+  display: block; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--kpl-gold-2), var(--kpl-gold));
+  transition: width .2s linear;
+}
+.kbb-clock-num {
+  font-family: var(--display); font-size: 58px; font-weight: 800;
+  line-height: 1; min-width: 70px; color: var(--kpl-ink);
+}
+.kbb-phase { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.kbb-phase-word { font-size: 15px; font-weight: 800; letter-spacing: .14em; color: var(--kpl-gold-2); }
+.kbb-gmeta { font-size: 10px; color: #8a7a5e; }
+.kbb-done-title {
+  font-family: var(--xing-shu);
+  font-size: 46px; font-weight: 400; letter-spacing: .12em;
+  white-space: nowrap; line-height: 1.1; text-align: center;
+  background: linear-gradient(180deg, #e3c383, #b8903e);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: kbbDoneIn 1s cubic-bezier(.22,.8,.28,1) both;
+}
+@keyframes kbbDoneIn {
+  0% { opacity: 0; transform: translateY(24px) scale(.94); letter-spacing: .35em; filter: blur(6px); }
+  60% { opacity: 1; transform: translateY(-2px) scale(1.02); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: .12em; filter: blur(0); }
+}
+.kpl-bp-bar.is-urgent .kbb-clock-bar i { background: linear-gradient(90deg, #e05060, var(--kpl-red)); }
+.kpl-bp-bar.is-urgent .kbb-clock-num { color: var(--kpl-red); animation: kplUrgentPulse 1s infinite; }
+
+/* 控制条 */
+.kbb-actions {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(10,14,22,.55);
+  border: 1px solid rgba(184,148,79,.3);
+}
+.kbb-note { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--kpl-green); }
+.kbb-note svg { width: 14px; height: 14px; }
+.kbb-actions .icon-btn {
+  width: 34px; height: 32px; display: grid; place-items: center;
+  border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(255,255,255,.12); color: #e8dcc2;
+}
+.kbb-actions .icon-btn svg { width: 16px; height: 16px; }
+.kbb-actions .icon-btn:disabled { opacity: .4; }
+.kbb-actions .btn { padding: 6px 12px; }
+.kbb-peak-switch { display: flex; gap: 8px; }
+.kbb-actions .peak-side-btn {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+  border: 1px solid var(--kpl-gold); border-radius: 6px;
+  background: rgba(255,255,255,.1); color: #e8dcc2; font-size: 11px;
+}
+.kbb-actions .peak-side-btn b { font-size: 12px; }
+.kbb-actions .peak-side-btn.is-active.blue { color: #8fb6f0; border-color: var(--kpl-blue); }
+.kbb-actions .peak-side-btn.is-active.red { color: #e88a96; border-color: var(--kpl-red); }
+
+/* =========================================================
+   分路图标（素材库裁剪）、竖长 BP 条、半身像无间隔
+   ========================================================= */
+body.match-mode .kbb-lane-icon {
+  filter: brightness(0) saturate(100%);
+  opacity: .62;
+}
+body.match-mode .kbb-seat.is-current .kbb-lane-icon { opacity: .85; }
+
+.kbb-body {
+  /* Reserve a real centre gutter for 敢逐云霄志 and compress both poster rows. */
+  grid-template-columns: minmax(0,1fr) clamp(250px, 21vw, 320px) minmax(0,1fr);
+  gap: 0; padding: 10px 0; align-items: stretch;
+}
+.kbb-seats { gap: 0; align-items: stretch; min-width: 0; }
+.kbb-seat {
+  max-width: none; flex: 1 1 0; aspect-ratio: auto;
+  height: clamp(120px, 15vh, 182px);
+  border-radius: 0; border-right-width: 0;
+  border-color: rgba(184,148,79,.35);
+}
+.kbb-seat:first-child { border-radius: 9px 0 0 9px; }
+.kbb-seat:last-child { border-radius: 0 9px 9px 0; border-right-width: 1px; }
+.kbb-seat .kbb-poster { object-position: center top; }
+.kbb-center { padding: 0 8px; justify-content: center; min-width: 0; }
+.kbb-scoreline { padding-top: 10px; padding-bottom: 10px; }
+
+/* 普通模式：BP 条使用普通页面的深色玻璃风格 */
+body:not(.match-mode) .kpl-bp-bar {
+  color: var(--text);
+  border-color: rgba(231,185,105,.34);
+  background: linear-gradient(180deg, rgba(12,18,28,.78), rgba(7,11,18,.86));
+  box-shadow: 0 16px 42px rgba(0,0,0,.42);
+  backdrop-filter: blur(16px);
+}
+body:not(.match-mode) .kbb-scoreline {
+  border-bottom-color: rgba(231,185,105,.2);
+  background: rgba(255,255,255,.025);
+}
+body:not(.match-mode) .kbb-tname span { color: var(--text); }
+body:not(.match-mode) .kbb-vsword { color: var(--dim); }
+body:not(.match-mode) .kbb-mini-slot {
+  border-color: rgba(231,185,105,.34);
+  background: rgba(255,255,255,.06);
+}
+body:not(.match-mode) .kbb-mini-slot.is-empty { background: rgba(255,255,255,.035); }
+body:not(.match-mode) .kbb-logo-fallback {
+  border-color: rgba(231,185,105,.34); background: rgba(255,255,255,.05); color: var(--gold-2);
+}
+body:not(.match-mode) .kbb-seat {
+  border-color: rgba(231,185,105,.28);
+  background: rgba(255,255,255,.035);
+}
+body:not(.match-mode) .kbb-seat.is-current { background: linear-gradient(160deg, rgba(231,185,105,.28), rgba(231,185,105,.10)); }
+body:not(.match-mode) .kbb-clock-num { color: var(--text); }
+body:not(.match-mode) .kbb-clock-bar { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.1); }
+body:not(.match-mode) .kbb-phase-word { color: var(--gold-2); }
+body:not(.match-mode) .kbb-gmeta { color: var(--dim); }
+body:not(.match-mode) .kbb-actions { background: rgba(7,11,18,.62); border-color: rgba(231,185,105,.24); }
+
+/* 普通模式 UI 半透明：能看到 2026 总决赛动态背景 */
+body:not(.match-mode) .match-backdrop-veil {
+  background:
+    linear-gradient(180deg, rgba(7,11,18,.52) 0%, rgba(7,11,18,.34) 46%, rgba(7,11,18,.62) 100%),
+    radial-gradient(ellipse at center, rgba(7,11,18,.12) 34%, rgba(7,11,18,.68) 100%);
+}
+body:not(.match-mode) .app-header {
+  background: rgba(8,12,20,.56);
+  backdrop-filter: blur(12px);
+  border-bottom-color: rgba(231,185,105,.18);
+}
+body:not(.match-mode) .panel,
+body:not(.match-mode) .pool-panel,
+body:not(.match-mode) .analysis-panel,
+body:not(.match-mode) .series-bar.panel,
+body:not(.match-mode) .draft-scoreboard .panel {
+  background: rgba(9,14,23,.56) !important;
+  backdrop-filter: blur(12px);
+}
+body:not(.match-mode) .hero-card { background: rgba(255,255,255,.025); }
+body:not(.match-mode) .side-panel { background: rgba(255,255,255,.025); }
+body:not(.match-mode) .draft-scoreboard { background: transparent; }
+
+/* BP 条内的战队切换（保留统一横向 UI 后可换队） */
+.kbb-tname-red { flex-direction: row; justify-content: flex-end; }
+.kbb-team-select {
+  max-width: 190px; min-width: 0; border: 0; padding: 2px 20px 2px 2px;
+  background: transparent; color: inherit; font: inherit; font-size: 15px;
+  font-weight: 800; text-overflow: ellipsis; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 9px) 52%, calc(100% - 4px) 52%;
+  background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
+}
+.kbb-team-select:focus { outline: 1px solid var(--gold); outline-offset: 2px; }
+.kbb-team-select option { color: #111a26; background: #f4efe3; }
+body:not(.match-mode) .kbb-team-select { color: var(--text); }
+body:not(.match-mode) .kbb-team-select option { color: #e8edf6; background: #101722; }
+body.match-mode .kbb-team-select { color: var(--kpl-ink); }
+
+/* 队名向中间对称，BP 完成字样居中且不被裁切 */
+.kbb-scoreline {
+  grid-template-columns: auto minmax(140px, 1fr) auto minmax(140px, 1fr) auto;
+  gap: 16px;
+}
+.kbb-tname-blue { justify-content: flex-end; }
+.kbb-tname-red { justify-content: flex-start; }
+.kpl-bp-bar { position: relative; }
+.kpl-bp-bar .kbb-done-title {
+  position: static; translate: none; transform: none; margin: 0 auto;
+  display: block; width: 100%; max-width: 100%; text-align: center;
+  font-family: var(--xing-shu);
+  font-size: clamp(26px, 2.6vw, 48px);
+  font-weight: 400; letter-spacing: .1em; line-height: 1.1;
+  font-style: normal; white-space: nowrap;
+  color: #f8e7b8;
+  background: none;
+  -webkit-text-fill-color: #f8e7b8;
+  -webkit-background-clip: initial; background-clip: initial;
+  text-shadow: 0 2px 12px rgba(0,0,0,.85), 0 0 26px rgba(246,215,154,.24);
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .kbb-scoreline { gap: 8px; grid-template-columns: auto minmax(80px,1fr) auto minmax(80px,1fr) auto; }
+  .kbb-team-select { max-width: 108px; font-size: 12px; }
+  .kbb-body { grid-template-columns: minmax(0,1fr) 160px minmax(0,1fr); }
+  .kpl-bp-bar .kbb-done-title { font-size: clamp(20px, 5.5vw, 30px); letter-spacing: .04em; }
+}
+
+
+
+/* 比赛倒计时：Ban 头像下方、英雄海报上方，横贯整个 BP 条 */
+.kbb-timer-track {
+  width: 100%; height: 7px; overflow: hidden;
+  background: rgba(122, 98, 58, .18);
+  border-bottom: 1px solid rgba(184, 148, 79, .32);
+}
+.kbb-timer-track i {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--kpl-gold-2), var(--kpl-gold));
+  transition: width .2s linear;
+}
+.kpl-bp-bar.is-urgent .kbb-timer-track i {
+  background: linear-gradient(90deg, #e05060, var(--kpl-red));
+}
+
+/* =========================================================
+   比赛模式（match only）：转播式纵向布局
+   顶部海报区（大海报 + 战队卡）· 英雄头像栏 · 当前局 · 底部 BP 比分栏
+   抽屉式英雄池。普通模式不渲染这些类，规则全部隔离。
+   ========================================================= */
+body.match-mode #draftPage { gap: 12px; }
+body.match-mode #draftPage > #seriesBar { order: 0; }
+body.match-mode #draftPage > .match-stage { order: 1; }
+body.match-mode #draftPage > #phasePanel { order: 2; }
+
+/* ---- 海报区 ---- */
+.match-stage {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.stage-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* 大海报 */
+.stage-poster { min-width: 0; }
+.stage-poster-card {
+  position: relative; border-radius: 14px; overflow: hidden;
+  border: 1px solid var(--line);
+  aspect-ratio: 16 / 9; background: #0b1320;
+  box-shadow: var(--shadow);
+}
+.stage-poster-card.is-just { animation: stageIgnite .9s cubic-bezier(.2,.8,.25,1); }
+.stage-poster-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* Flame burning-gradient entrance: flames cover then dissipate to reveal. */
+.stage-poster-flame {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(120% 60% at 50% 118%, rgba(255, 150, 45, .95), transparent 70%),
+    radial-gradient(90% 40% at 30% 110%, rgba(255, 215, 130, .85), transparent 72%),
+    radial-gradient(90% 40% at 72% 112%, rgba(255, 95, 25, .9), transparent 70%),
+    linear-gradient(180deg, transparent 40%, rgba(255, 90, 20, .55));
+}
+.stage-poster-card.is-just .stage-poster-flame { animation: stageFlameIn 1.05s ease-out forwards; }
+.stage-poster-card.is-blue .stage-poster-flame {
+  background:
+    radial-gradient(120% 60% at 50% 118%, rgba(95, 165, 255, .95), transparent 70%),
+    radial-gradient(90% 40% at 30% 110%, rgba(170, 210, 255, .85), transparent 72%),
+    radial-gradient(90% 40% at 72% 112%, rgba(70, 130, 240, .9), transparent 70%),
+    linear-gradient(180deg, transparent 40%, rgba(60, 120, 230, .5));
+}
+.stage-poster-name {
+  position: absolute; left: 18px; bottom: 14px; z-index: 2;
+  font-family: var(--xing-shu);
+  font-size: clamp(26px, 2.4vw, 40px); color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .8), 0 0 26px rgba(255, 140, 50, .4);
+}
+.stage-poster-card.is-blue .stage-poster-name { text-shadow: 0 2px 12px rgba(0,0,0,.8), 0 0 26px rgba(78,155,255,.45); }
+.stage-poster-empty {
+  display: grid; place-items: center;
+  aspect-ratio: 16 / 9; border-radius: 14px;
+  border: 1px dashed var(--line);
+  background: rgba(255, 255, 255, .02);
+}
+.stage-poster-hint { color: var(--dim); font-size: 14px; letter-spacing: .08em; }
+
+/* 战队卡 */
+.stage-team { min-width: 0; }
+.stage-team-card {
+  height: 100%;
+  border-radius: 14px; padding: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(23, 35, 56, .85), rgba(13, 20, 32, .92));
+  box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.stage-team-head { display: flex; align-items: center; gap: 12px; }
+.stage-team-logo { width: 44px; height: 44px; flex: 0 0 auto; }
+.stage-team-logo img { width: 44px; height: 44px; object-fit: contain; }
+.stage-logo-fallback {
+  width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 10px;
+  color: var(--gold-2); font-size: 12px; font-weight: 800;
+}
+.stage-team-name-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+  color: var(--text); font-size: 20px; font-weight: 800; padding: 6px 8px;
+}
+.stage-team-name-input::placeholder { color: var(--muted); font-weight: 700; }
+.stage-team-name-input:focus {
+  outline: none; border-color: var(--gold); background: rgba(232,185,104,.08);
+}
+.stage-player-cols {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+}
+.stage-player-col { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.stage-player-lane { width: 26px; height: 26px; object-fit: contain; }
+.stage-player-input {
+  width: 100%; min-width: 0; text-align: center;
+  background: rgba(255,255,255,.045); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 4px; color: var(--text); font-size: 13px;
+}
+.stage-player-input::placeholder { color: var(--dim); }
+.stage-player-input:focus { outline: none; border-color: var(--gold); }
+
+/* ---- 英雄头像栏（5+5） ---- */
+.stage-avatar-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.avatar-row {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px; min-width: 0;
+}
+/* seats inside the avatar bar: tall poster cards */
+.avatar-row .kbb-seat {
+  aspect-ratio: 3 / 4; height: auto; max-width: none;
+  border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.03);
+}
+.avatar-row .kbb-seat .kbb-poster { object-position: center top; }
+.avatar-row .kbb-seat.is-current {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(232,185,104,.35);
+}
+.avatar-row .kbb-seat .kbb-lane-icon { width: 30px; height: 30px; opacity: .8; }
+
+/* ---- 当前局指示 ---- */
+.stage-current {
+  display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(23,35,56,.7), rgba(13,20,32,.85));
+  padding: 10px 14px;
+}
+.stage-current-inner { display: flex; align-items: center; gap: 12px; }
+.stage-current-label {
+  font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--gold);
+}
+.stage-current-inner b { font-size: 18px; color: #fff; }
+.stage-current-bo {
+  font-family: var(--display); color: var(--muted); font-size: 14px; font-weight: 700;
+}
+
+/* ---- 底部 BP 比分栏：选手板 ---- */
+#phasePanel .kpl-bp-bar { }
+.kbb-playerboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 14vw, 220px) minmax(0, 1fr);
+  align-items: center; gap: 10px;
+  padding: 12px 16px;
+}
+.kbb-player-row {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; min-width: 0;
+}
+.kbb-player-row-red { direction: rtl; }
+.kbb-player-row-red .kbb-player-col { direction: ltr; }
+.kbb-player-col {
+  min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px;
+}
+.kbb-player-lane { width: 24px; height: 24px; object-fit: contain; }
+.kbb-player-input {
+  width: 100%; min-width: 0; text-align: center;
+  background: transparent; border: 1px solid transparent; border-radius: 7px;
+  color: var(--kpl-ink); font-size: 13px; font-weight: 700; padding: 5px 3px;
+}
+.kbb-player-input::placeholder { color: var(--kpl-ink-2); }
+.kbb-player-input:focus {
+  outline: none; border-color: var(--kpl-gold); background: rgba(184,148,79,.14);
+}
+.kbb-player-center {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+}
+.kbb-clock-num { font-family: var(--display); font-size: clamp(30px, 3vw, 44px); font-weight: 800; line-height: 1; }
+body:not(.match-mode) .kbb-player-input { color: var(--text); }
+body:not(.match-mode) .kbb-player-input::placeholder { color: var(--dim); }
+
+/* ---- 打开抽屉的悬浮按钮（右侧竖排） ---- */
+.pool-drawer-fab {
+  position: fixed; top: 50%; right: 0; z-index: 900;
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 16px 10px;
+  border: 1px solid rgba(232, 185, 104, .5); border-right: 0;
+  border-radius: 14px 0 0 14px;
+  background: linear-gradient(180deg, rgba(35, 26, 12, .95), rgba(18, 14, 8, .95));
+  color: var(--gold-2);
+  box-shadow: -8px 8px 26px rgba(0, 0, 0, .45), 0 0 24px rgba(232, 185, 104, .18);
+  transition: padding .15s, color .15s;
+}
+.pool-drawer-fab:hover { padding-top: 20px; padding-bottom: 20px; color: #fff; }
+.pool-drawer-fab svg { width: 20px; height: 20px; }
+.pool-drawer-fab span { writing-mode: vertical-rl; letter-spacing: .18em; font-size: 13px; font-weight: 800; }
+
+/* ---- 抽屉式英雄池 ---- */
+.pool-drawer-root { position: fixed; inset: 0; z-index: 1200; }
+.pool-drawer-root[hidden] { display: none; }
+.pool-drawer-overlay {
+  position: absolute; inset: 0;
+  background: rgba(3, 6, 12, .58); backdrop-filter: blur(2px);
+  opacity: 0; transition: opacity .28s ease;
+}
+.pool-drawer-root.is-open .pool-drawer-overlay { opacity: 1; }
+.pool-drawer {
+  position: absolute; top: 0; right: 0; height: 100%;
+  width: min(580px, 92vw);
+  display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  background: linear-gradient(180deg, var(--panel-2), var(--bg-2));
+  border-left: 1px solid var(--line);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, .5);
+  transform: translateX(100%);
+  transition: transform .28s cubic-bezier(.2, .8, .25, 1);
+}
+.pool-drawer-root.is-open .pool-drawer { transform: translateX(0); }
+.pool-drawer-head { display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto; }
+.pool-drawer-head strong { font-size: 16px; color: var(--gold-2); }
+.pool-drawer-close {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .04);
+  color: var(--text); font-size: 20px; line-height: 1;
+}
+.pool-drawer-close:hover { border-color: var(--gold); color: #fff; }
+.pool-drawer .pool-panel {
+  flex: 1 1 auto; min-height: 0; margin: 0;
+  display: flex; flex-direction: column;
+}
+.pool-drawer .hero-grid {
+  flex: 1 1 auto; min-height: 0; max-height: none;
+  margin-top: 10px; overflow-y: auto;
+}
+
+/* Flame burning-gradient entrance keyframes (inside the poster card). */
+@keyframes stageFlameIn {
+  0% { opacity: 0; transform: translateY(10px) scale(1.08); }
+  18% { opacity: 1; transform: translateY(0) scale(1.02); }
+  55% { opacity: .85; transform: translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(1.04); }
+}
+@keyframes stageIgnite {
+  0% { transform: scale(.97); filter: brightness(2.2) saturate(1.3); }
+  35% { filter: brightness(1.5); }
+  100% { transform: scale(1); filter: brightness(1) saturate(1); }
+}
+
+/* ---- 窄屏适配 ---- */
+@media (max-width: 1180px) {
+  .stage-top, .stage-avatar-bar { grid-template-columns: 1fr; }
+  .pool-drawer-fab { display: none; }
+  .kbb-playerboard { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   比赛模式 · 全浏览器转播画布
+   左下仅当前局；右侧抽屉英雄池；两队区域完全镜像。
+   ========================================================= */
+body.match-mode { overflow: hidden; }
+body.match-mode #app { padding-top: 52px; }
+body.match-mode .app-main {
+  width: 100%; max-width: none; margin: 0; padding: 0;
+  height: 100dvh;
+}
+body.match-mode #draftPage {
+  position: relative; display: flex; flex-direction: column;
+  width: 100%; height: 100%; min-height: 0;
+  padding: 12px 16px 14px; gap: 10px; overflow: hidden;
+}
+.match-center-column {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.match-center-column > .match-stage {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px;
+}
+.match-center-column > #phasePanel { flex: 0 0 auto; }
+.stage-top {
+  flex: 0 0 clamp(210px, 27vh, 310px);
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 12px; min-height: 0;
+}
+.stage-side {
+  position: relative; min-width: 0; min-height: 0;
+  border-radius: 14px; overflow: hidden;
+}
+.stage-team, .stage-team-card { width: 100%; height: 100%; min-height: 0; }
+.stage-team-card {
+  position: relative; padding: clamp(16px, 1.7vw, 28px);
+  justify-content: space-between; gap: 16px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(78,155,255,.15), transparent 44%),
+    linear-gradient(135deg, rgba(16,26,42,.92), rgba(8,13,22,.95));
+  border-color: rgba(122,157,199,.32);
+}
+.stage-team-card.is-red {
+  background:
+    radial-gradient(circle at 82% 15%, rgba(255,96,127,.13), transparent 44%),
+    linear-gradient(225deg, rgba(38,23,32,.92), rgba(13,14,23,.95));
+}
+.stage-team-head { gap: 16px; }
+.stage-team-logo, .stage-team-logo img { width: clamp(48px, 4vw, 70px); height: clamp(48px, 4vw, 70px); }
+.stage-team-name-input { font-size: clamp(22px, 2.1vw, 36px); padding: 8px 10px; }
+.stage-player-cols { gap: 10px; }
+.stage-player-col { gap: 9px; }
+.stage-player-lane { width: clamp(28px, 2.2vw, 38px); height: clamp(28px, 2.2vw, 38px); }
+.stage-player-input { font-size: clamp(14px, 1.15vw, 19px); padding: 8px 4px; }
+
+/* Pick 火焰海报覆盖本队卡片，随后淡入对应头像位置。 */
+.stage-side > .stage-poster {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+}
+.stage-side .stage-poster-card {
+  width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 14px;
+  animation: stagePosterReveal 1.8s cubic-bezier(.2,.75,.2,1) both;
+}
+.stage-side .stage-poster-img { object-position: center 26%; }
+.stage-side .stage-poster-name { font-size: clamp(34px, 3.2vw, 58px); left: 24px; bottom: 18px; }
+.stage-side .stage-poster-flame { opacity: 0; }
+.stage-side .stage-poster-card.is-just .stage-poster-flame { animation: stageFlameIn 1.35s ease-out forwards; }
+@keyframes stagePosterReveal {
+  0% { opacity: 0; transform: scale(.94); filter: brightness(2.4) saturate(1.4); }
+  18% { opacity: 1; transform: scale(1); filter: brightness(1.35) saturate(1.18); }
+  62% { opacity: 1; transform: scale(1); filter: brightness(1); }
+  100% { opacity: 0; transform: scale(.985) translateY(10px); filter: brightness(.9); }
+}
+
+/* 头像与海报共用同一组分路格，位置不动，仅内容和高度过渡。 */
+.stage-avatar-bar {
+  flex: 1 1 auto; min-height: 180px;
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 12px;
+}
+.lineup-row {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 0; min-width: 0; min-height: 0;
+  border: 1px solid rgba(184,148,79,.32); border-radius: 13px; overflow: hidden;
+  background: rgba(8,14,23,.62);
+}
+.lineup-slot {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 0; border-right: 1px solid rgba(184,148,79,.2);
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.008));
+  color: var(--text); padding: 0; cursor: pointer;
+}
+.lineup-slot:last-child { border-right: 0; }
+.lineup-slot.is-empty { cursor: pointer; }
+.lineup-lane { width: clamp(34px, 3.1vw, 54px); height: clamp(34px, 3.1vw, 54px); object-fit: contain; opacity: .82; }
+.lineup-avatar {
+  position: absolute; inset: 8% 12% 18%;
+  border-radius: 9px; overflow: hidden;
+  border: 1px solid rgba(232,185,104,.42);
+  box-shadow: 0 10px 30px rgba(0,0,0,.32);
+  opacity: 1; transform: scale(1);
+  transition: opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+}
+.lineup-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lineup-poster {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top; display: block;
+  opacity: 0; transform: scale(.9) translateY(12px);
+  transition: opacity .7s ease, transform .85s cubic-bezier(.2,.8,.2,1);
+  transition-delay: calc(var(--slot-index) * 65ms);
+}
+.lineup-player {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  padding: 18px 4px 7px; text-align: center;
+  font-size: clamp(12px, 1vw, 17px); font-weight: 700; color: #fff;
+  background: linear-gradient(transparent, rgba(0,0,0,.82));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+.lineup-hero-name {
+  position: absolute; top: 7px; left: 7px; right: 7px; z-index: 3;
+  font-size: clamp(12px, 1vw, 17px); color: #f5e4bd; text-align: center;
+  text-shadow: 0 2px 10px #000; opacity: 0;
+  transition: opacity .5s ease .35s; pointer-events: none;
+}
+.lineup-slot.is-just .lineup-avatar { animation: avatarIgnite 1.3s ease both; }
+.stage-avatar-bar:has(.lineup-slot .lineup-poster) { }
+/* Completed game is detected by all 10 filled cells. */
+.stage-avatar-bar.is-complete .lineup-avatar {
+  opacity: 0; transform: scale(.72) translateY(-12px);
+}
+.stage-avatar-bar.is-complete .lineup-poster {
+  opacity: 1; transform: scale(1) translateY(0);
+}
+.stage-avatar-bar.is-complete .lineup-hero-name { opacity: 1; }
+@keyframes avatarIgnite {
+  0% { opacity: 0; transform: scale(.6); filter: brightness(3) saturate(1.5); box-shadow: 0 0 70px rgba(255,110,25,.9); }
+  40% { opacity: 1; transform: scale(1.08); filter: brightness(1.5); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
+}
+
+/* 当前第几局：只保留一个小标记，固定在左下角。 */
+.stage-current {
+  position: fixed; left: 16px; bottom: 12px; z-index: 45;
+  padding: 5px 9px; border-radius: 7px;
+  background: rgba(7,12,20,.72); border: 1px solid rgba(184,148,79,.32);
+  backdrop-filter: blur(8px); pointer-events: none;
+}
+.stage-current-inner { gap: 7px; }
+.stage-current-label { display: none; }
+.stage-current-inner b { font-size: 12px; color: #f2dfb4; }
+.stage-current-bo { font-size: 10px; }
+
+/* 放大底部 BP 板与队名。 */
+.match-center-column .kbb-scoreline { min-height: 54px; padding: 9px 16px; }
+.match-center-column .kbb-tname-text { font-size: clamp(16px, 1.35vw, 23px); font-weight: 800; }
+.match-center-column .kbb-mini-slot { width: 36px; height: 36px; }
+.match-center-column .kbb-playerboard { padding: 12px 16px 15px; }
+.match-center-column .kbb-player-lane { width: 30px; height: 30px; }
+.match-center-column .kbb-player-input { font-size: clamp(14px, 1.05vw, 18px); }
+.match-center-column .kbb-clock-num { font-size: clamp(42px, 4vw, 62px); }
+.match-center-column .kbb-actions { margin-bottom: 0; }
+
+/* 右侧抽屉：大卡片、独立滚动，选择后自动收起。 */
+.pool-drawer { width: min(680px, 94vw); padding: 18px; }
+.pool-drawer .hero-grid { grid-template-columns: repeat(auto-fill,minmax(100px,1fr)); }
+.pool-drawer .hero-card { min-height: 132px; }
+
+@media (max-width: 1050px) {
+  body.match-mode { overflow: auto; }
+  body.match-mode .app-main { height: auto; min-height: calc(100dvh - 52px); }
+  body.match-mode #draftPage { height: auto; min-height: calc(100dvh - 52px); overflow: visible; }
+  .match-center-column { min-height: 900px; }
+  .stage-top { flex-basis: 240px; gap: 8px; }
+  .stage-avatar-bar { min-height: 260px; gap: 8px; }
+}
+
+.stage-avatar-bar.is-complete .lineup-avatar { animation: lineupAvatarOut .55s ease both; }
+.stage-avatar-bar.is-complete .lineup-poster {
+  animation: lineupPosterIn .8s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--slot-index) * 65ms);
+}
+@keyframes lineupAvatarOut {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(.72) translateY(-12px); }
+}
+@keyframes lineupPosterIn {
+  from { opacity: 0; transform: scale(.88) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.stage-side .stage-poster-card.is-blue .stage-poster-flame,
+.stage-side .stage-poster-card.is-red .stage-poster-flame {
+  background:
+    radial-gradient(120% 62% at 50% 118%, rgba(255,150,45,.98), transparent 70%),
+    radial-gradient(90% 44% at 28% 110%, rgba(255,225,135,.92), transparent 72%),
+    radial-gradient(90% 44% at 74% 112%, rgba(255,80,15,.94), transparent 70%),
+    linear-gradient(180deg, transparent 34%, rgba(255,85,15,.66));
+}
+
+/* 三状态精确切换：完成后隐藏战队卡，海报区扩展为完整阵容。 */
+.stage-top.is-complete { display: none; }
+.stage-avatar-bar.is-complete { min-height: 0; }
+
+/* 图二：原皮半身像填满对应分路格，不使用方形头像。 */
+.lineup-avatar {
+  inset: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+.lineup-avatar img { object-fit: cover; object-position: center top; }
+.lineup-poster-lane {
+  display: none; position: absolute; top: 8px; left: 50%; z-index: 4;
+  width: 30px; height: 30px; transform: translateX(-50%); object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.6));
+}
+.stage-avatar-bar.is-complete .lineup-poster-lane { display: block; }
+.lineup-hero-name { display: none; }
+.lineup-slot.is-empty::before {
+  content: ""; width: 24px; height: 2px; background: rgba(148,166,191,.32);
+}
+.lineup-slot.is-empty .lineup-lane { display: none; }
+
+/* 战队下拉 + 自定义队名。 */
+.stage-team-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.stage-team-display {
+  flex: 1; min-width: 0; color: var(--text); font-size: clamp(22px,2vw,34px); font-weight: 800;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stage-team-select {
+  flex: 0 0 auto; max-width: 150px; padding: 6px 24px 6px 8px;
+  border: 1px solid rgba(184,148,79,.35); border-radius: 7px;
+  background: rgba(255,255,255,.055); color: var(--muted); font-size: 12px;
+}
+.stage-team-select:focus { outline: none; border-color: var(--gold); color: var(--text); }
+.stage-team-select option { color: #172131; background: #f5f0e6; }
+.stage-team-title .stage-team-name-input { flex: 1; min-width: 0; }
+
+/* 底部 BP 区恢复此前尺寸，不跟随海报区放大。 */
+.match-center-column .kbb-scoreline { min-height: 0; padding: 10px 16px; }
+.match-center-column .kbb-tname-text { font-size: 15px; font-weight: 800; }
+.match-center-column .kbb-mini-slot { width: 30px; height: 30px; }
+.match-center-column .kbb-clock-num { font-size: 58px; }
+
+.stage-avatar-bar.is-complete {
+  position: relative;
+  column-gap: clamp(56px, 6vw, 118px);
+}
+.stage-avatar-bar.is-complete::after {
+  content: "VS";
+  position: absolute; left: 50%; top: 50%; z-index: 8;
+  transform: translate(-50%,-50%);
+  font-family: var(--display); font-size: clamp(38px,4.2vw,72px); font-weight: 800;
+  color: rgba(255,255,255,.28); letter-spacing: -.06em;
+  text-shadow: 0 2px 16px rgba(0,0,0,.2); pointer-events: none;
+}
+
+/* Pick：完整横版海报从顶部下拉，无火焰。 */
+.stage-top { flex: 1 1 auto; min-height: 250px; }
+.stage-side .stage-poster-card {
+  animation: stagePosterSlideDown 1.8s cubic-bezier(.2,.78,.2,1) both;
+  background: #10151d;
+}
+.stage-side .stage-poster-img { object-fit: contain; object-position: center; }
+@keyframes stagePosterSlideDown {
+  0% { opacity: 0; transform: translateY(-102%); }
+  12% { opacity: 1; }
+  28% { opacity: 1; transform: translateY(0); }
+  74% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(8px); }
+}
+
+/* 海报区与下方 BP 统一米白金色调。 */
+body.match-mode .stage-team-card,
+body.match-mode .stage-team-card.is-blue,
+body.match-mode .stage-team-card.is-red {
+  border-color: rgba(184,148,79,.48);
+  box-shadow: 0 12px 32px rgba(0,0,0,.24);
+}
+body.match-mode .stage-team-card.is-blue {
+  background: linear-gradient(135deg, rgba(239,243,248,.97), rgba(224,231,239,.96));
+}
+body.match-mode .stage-team-card.is-red {
+  background: linear-gradient(225deg, rgba(247,237,230,.97), rgba(237,224,213,.96));
+}
+body.match-mode .stage-team-display,
+body.match-mode .stage-team-name-input { color: #2a2318; }
+body.match-mode .stage-player-lane { filter: brightness(0) saturate(100%); opacity: .72; }
+body.match-mode .stage-player-input {
+  color: #3f3424; border-color: rgba(154,118,56,.28);
+  background: rgba(255,255,255,.34);
+}
+body.match-mode .stage-player-input::placeholder { color: #7c6d55; }
+body.match-mode .stage-team-select {
+  color: #6b583b; border-color: rgba(154,118,56,.36);
+  background: rgba(255,255,255,.32);
+}
+body.match-mode .stage-current {
+  color: #574a34; background: rgba(243,237,224,.9); border-color: rgba(184,148,79,.42);
+}
+body.match-mode .stage-current-inner b { color: #6b522b; }
+
+/* BP 中：下方只是小英雄头像栏。 */
+.stage-avatar-bar:not(.is-complete) {
+  flex: 0 0 clamp(86px,11vh,118px); min-height: 86px;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  background: rgba(243,237,224,.74); border-color: rgba(184,148,79,.36);
+}
+.lineup-avatar {
+  left: 50%; top: 50%; right: auto; bottom: auto;
+  width: clamp(44px,4.2vw,64px); height: clamp(44px,4.2vw,64px);
+  transform: translate(-50%,-60%); border-radius: 6px;
+  border: 1px solid rgba(154,118,56,.42); overflow: hidden;
+}
+.lineup-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.lineup-player {
+  color: #574a34; background: linear-gradient(transparent,rgba(243,237,224,.96));
+  padding-top: 14px; padding-bottom: 4px;
+}
+.stage-avatar-bar.is-complete .lineup-avatar { animation: none; opacity: 0; }
+
+/* BP 完成：十张竖屏海报组成一个完整展示区，不再分成两个面板。 */
+.stage-avatar-bar.is-complete {
+  display: flex; flex: 1 1 auto; gap: 0; min-height: 0;
+  border: 1px solid rgba(184,148,79,.46); border-radius: 13px; overflow: hidden;
+  background: rgba(243,237,224,.9);
+}
+.stage-avatar-bar.is-complete .lineup-row {
+  flex: 1 1 50%; border: 0; border-radius: 0; background: transparent; gap: 0;
+}
+.stage-avatar-bar.is-complete .lineup-slot {
+  border-right: 1px solid rgba(243,237,224,.5); background: transparent;
+}
+.stage-avatar-bar.is-complete::after {
+  color: rgba(154,118,56,.42); text-shadow: 0 2px 12px rgba(243,237,224,.5);
+}
+
+/* 底部 BP 向上扩展，完整显示英雄半身像。 */
+.match-center-column .kbb-body .kbb-seat { height: clamp(150px,18vh,210px); }
+.match-center-column .kbb-body .kbb-seat .kbb-poster {
+  object-fit: contain; object-position: center top;
+}
+
+/* 完成后：左右两个独立战队海报区，共同覆盖整个海报区域。 */
+.stage-avatar-bar.is-complete {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: clamp(36px,4vw,72px);
+  border: 0; border-radius: 0; overflow: visible; background: transparent;
+}
+.stage-avatar-bar.is-complete .lineup-row {
+  border: 1px solid rgba(184,148,79,.46); border-radius: 13px; overflow: hidden;
+  background: rgba(243,237,224,.94);
+}
+
+/* 比赛模式 HUD：工具按钮整体靠右，暂停态给出明确反馈。 */
+body.match-mode .kpl-hud-top { justify-content: flex-end; }
+body.match-mode .kpl-hud-tools { margin-left: auto; }
+.kpl-hud-tools [data-match-pause] { min-width: 54px; font-weight: 700; }
+.kpl-hud-tools [data-match-pause].is-paused {
+  border-color: var(--kpl-gold-2);
+  background: rgba(184,148,79,.2);
+  color: #6b522b;
+}
+body.match-paused .kbb-clock-num { color: var(--kpl-gold-2); animation: none; }
+body.match-paused .kbb-timer-track i { animation: none; opacity: .55; }
+
+/* 横版 Pick 海报：按裁切后画面比例确定区域，头像栏吸收剩余高度。 */
+.stage-top:not(.is-complete) {
+  flex: 0 1 auto;
+  height: calc((100vw - 44px) / 2 * var(--stage-poster-height, .509));
+  min-height: 180px;
+  max-height: calc(100dvh - 390px);
+}
+.stage-side .stage-poster-card { background: transparent; }
+.stage-side .stage-poster-img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+.stage-avatar-bar:not(.is-complete) {
+  flex: 1 1 auto; min-height: 86px;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  width: auto; height: clamp(48px,62%,104px); aspect-ratio: 1 / 1;
+  min-width: 48px; min-height: 48px;
+}
+
+/* 蓝方从左侧滑入，红方从右侧滑入；单次展示总时长 5 秒。 */
+.stage-side .stage-poster-card.is-blue.is-just {
+  animation: stagePosterFromLeft 5s cubic-bezier(.2,.78,.2,1) both;
+}
+.stage-side .stage-poster-card.is-red.is-just {
+  animation: stagePosterFromRight 5s cubic-bezier(.2,.78,.2,1) both;
+}
+@keyframes stagePosterFromLeft {
+  0% { opacity: 0; transform: translateX(-104%); }
+  4% { opacity: 1; }
+  14% { opacity: 1; transform: translateX(0); }
+  93% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes stagePosterFromRight {
+  0% { opacity: 0; transform: translateX(104%); }
+  4% { opacity: 1; }
+  14% { opacity: 1; transform: translateX(0); }
+  93% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
+/* 进入比赛模式：金色主题字渐显入场。 */
+.match-intro {
+  position: fixed; inset: 0; z-index: 2000; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(5,8,13,.38), transparent 60%);
+  animation: matchIntroFade 3.7s ease both;
+}
+.match-intro, .match-intro * { text-shadow: none !important; filter: none !important; }
+.match-intro-title {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(5px,1.1vw,20px); white-space: nowrap;
+  font-family: "STKaiti", "KaiTi", "FZKai-Z03", serif;
+  font-size: clamp(54px,8vw,128px); font-weight: 700; line-height: 1.1;
+}
+.match-intro-title::before, .match-intro-title::after {
+  content: ""; width: clamp(34px,5vw,96px); height: 1px;
+  background: linear-gradient(90deg, transparent, #d9ae5f);
+}
+.match-intro-title::after { transform: scaleX(-1); }
+.match-intro-title span {
+  display: inline-block; opacity: 0;
+  color: transparent;
+  background: linear-gradient(155deg, #fff0b8 0%, #e8bd68 34%, #b97a27 66%, #f5d990 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 0;
+  animation: matchIntroGlyph 3.4s cubic-bezier(.2,.75,.2,1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.match-intro-subtitle {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin-top: 22px; color: #d8b36a;
+  font-size: clamp(16px,1.55vw,25px); font-weight: 600; letter-spacing: .28em; text-indent: .28em;
+  animation: matchIntroSubtitle 3.7s cubic-bezier(.2,.75,.2,1) both;
+}
+.match-intro-subtitle::before, .match-intro-subtitle::after {
+  content: ""; width: clamp(28px,4vw,72px); height: 1px; background: #b9944f;
+}
+.match-intro-subtitle span {
+  color: transparent; background: linear-gradient(90deg,#bd9147,#f0d38c,#bd9147);
+  -webkit-background-clip: text; background-clip: text;
+}
+@keyframes matchIntroGlyph {
+  0% { opacity: 0; transform: translateY(25px) rotate(-8deg) scale(.68); }
+  14% { opacity: 1; transform: translateY(-5px) rotate(2deg) scale(1.08); }
+  24%,72% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(1.02); }
+}
+@keyframes matchIntroFade {
+  0%,100% { opacity: 0; }
+  16%,72% { opacity: 1; }
+}
+@keyframes matchIntroTitle {
+  0% { opacity: 0; transform: translateY(18px) scale(.96); }
+  22%,72% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(1.015); }
+}
+@keyframes matchIntroSubtitle {
+  0%,12% { opacity: 0; transform: translateY(10px); }
+  32%,72% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+@media (max-width: 1050px) {
+  .stage-top:not(.is-complete) { height: 240px; min-height: 240px; max-height: none; }
+  .match-intro-title { font-size: clamp(42px,12vw,76px); }
+}
+
+/* 花字无描边；BP 区域不使用文字、卡片或按钮阴影。 */
+body.match-mode .match-center-column > #phasePanel,
+body.match-mode .match-center-column > #phasePanel * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+/* 海报下方：每队五张同尺寸头像连续排列，栏高与头像一致。 */
+.match-center-column > .match-stage { gap: 0; }
+.stage-avatar-bar:not(.is-complete) {
+  --lineup-avatar-size: clamp(48px,6.5vh,68px);
+  flex: 0 0 var(--lineup-avatar-size);
+  height: var(--lineup-avatar-size); min-height: 0;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  display: flex; align-items: stretch; justify-content: center;
+  height: 100%; border: 0; border-radius: 0; background: transparent; overflow: hidden;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot {
+  flex: 0 0 var(--lineup-avatar-size); width: var(--lineup-avatar-size); height: var(--lineup-avatar-size);
+  border: 0; background: transparent;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  aspect-ratio: auto; transform: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar img { object-fit: cover; }
+.stage-avatar-bar:not(.is-complete) .lineup-slot.is-just .lineup-avatar { animation: none; }
+.stage-avatar-bar:not(.is-complete) .lineup-player {
+  padding: 10px 2px 2px; font-size: clamp(8px,.7vw,11px); line-height: 1.1;
+}
+
+/* BP 上方：各已完成小局的双方五位置头像，红方镜像。 */
+.series-used-bar {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 36px; padding: 3px 5px; overflow-x: auto; overflow-y: hidden;
+  border-top: 1px solid rgba(184,148,79,.26); border-bottom: 1px solid rgba(184,148,79,.26);
+  background: rgba(243,237,224,.76); scrollbar-width: thin;
+}
+.series-used-bar[hidden] { display: none; }
+.series-used-game { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.series-used-team { display: flex; align-items: center; gap: 2px; }
+.series-used-icon {
+  width: clamp(22px,2.6vh,28px); height: clamp(22px,2.6vh,28px);
+  overflow: hidden; border-radius: 3px; background: rgba(154,118,56,.1);
+}
+.series-used-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.series-used-icon.is-empty { border: 1px solid rgba(154,118,56,.18); }
+.series-used-game-no { min-width: 24px; color: #8b6a32; font-size: 10px; font-weight: 800; text-align: center; }
+
+/* 参考背景视频：花字横向展开，不做纵向跳动、描边或阴影。 */
+.match-intro-title {
+  overflow: hidden;
+  animation: matchIntroTitleWipe 3.7s cubic-bezier(.2,.75,.2,1) both;
+}
+.match-intro-title span { animation-name: matchIntroGlyphHorizontal; }
+.match-intro-title::before, .match-intro-title::after {
+  transform-origin: left center; animation: matchIntroLine 3.7s ease both;
+}
+.match-intro-title::after { transform-origin: right center; }
+.match-intro-subtitle { animation-name: matchIntroSubtitleHorizontal; }
+@keyframes matchIntroTitleWipe {
+  0% { clip-path: inset(0 100% 0 0); }
+  27%,100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes matchIntroGlyphHorizontal {
+  0% { opacity: 0; transform: translateX(-34px); }
+  20%,72% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(18px); }
+}
+@keyframes matchIntroLine {
+  0%,12% { opacity: 0; transform: scaleX(0); }
+  32%,74% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(.7); }
+}
+@keyframes matchIntroSubtitleHorizontal {
+  0%,12% { opacity: 0; transform: translateX(-24px); }
+  34%,72% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(16px); }
+}
+
+/* BP 中央固定字样：阴影使用与米白金 UI 一致的暖金色。 */
+.kbb-motto {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; box-sizing: border-box; padding: 0 8px;
+  font-family: var(--xing-shu);
+  font-size: clamp(24px,2.2vw,42px); line-height: 1.05;
+  white-space: nowrap; color: #8d6a30;
+  animation: kbbMottoReveal .65s ease both;
+  text-shadow: 0 1px 0 rgba(255,250,238,.82), 0 3px 11px rgba(184,148,79,.44);
+}
+.kbb-motto i { font-style: normal; }
+body.match-mode .match-center-column > #phasePanel .kbb-motto {
+  text-shadow: 0 1px 0 rgba(255,250,238,.86), 0 4px 14px rgba(184,148,79,.55) !important;
+}
+@keyframes kbbMottoReveal {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kbb-done-label { color: #8a7a5e; font-size: 11px; font-weight: 700; letter-spacing: .18em; }
+.kpl-hud-tools [data-match-winner]:not(:disabled) {
+  border-color: rgba(184,148,79,.56); color: #6b522b; background: rgba(255,249,235,.42);
+}
+.kpl-hud-tools [data-match-winner].is-done {
+  border-color: var(--kpl-gold-2); background: rgba(184,148,79,.2); color: #684d20; font-weight: 700;
+}
+
+/* 本局胜负方选择弹窗。 */
+.match-winner-modal .import-head p { max-width: 560px; }
+.match-winner-choices {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 12px; margin: 18px 0;
+}
+.match-winner-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 20px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(255,255,255,.035); color: var(--text); cursor: pointer;
+}
+.match-winner-choice:hover { border-color: rgba(184,148,79,.55); background: rgba(184,148,79,.07); }
+.match-winner-choice.is-blue.is-selected { border-color: rgba(78,155,255,.65); background: rgba(78,155,255,.1); }
+.match-winner-choice.is-red.is-selected { border-color: rgba(255,96,127,.65); background: rgba(255,96,127,.1); }
+.match-winner-logo { width: 62px; height: 62px; object-fit: contain; }
+.match-winner-choice > span { color: var(--muted); font-size: 11px; letter-spacing: .12em; }
+.match-winner-choice > b { font-size: clamp(18px,1.7vw,26px); }
+.match-winner-choice > small { display: flex; align-items: center; gap: 4px; color: var(--gold-2); font-size: 11px; }
+.match-winner-choice > small svg { width: 13px; height: 13px; }
+
+/* 普通模式默认显示：深色界面对应浅金字样，阴影仍取金色系。 */
+body:not(.match-mode) .kbb-motto {
+  color: #e7c47d;
+  text-shadow: 0 1px 0 rgba(255,244,213,.35), 0 4px 14px rgba(232,185,104,.32);
+}
+
+/* 海报下方头像栏：放大并与海报左右边缘对齐，五格无缝均分。 */
+.stage-avatar-bar:not(.is-complete) {
+  --lineup-avatar-height: clamp(88px,12vh,118px);
+  flex: 0 0 var(--lineup-avatar-height);
+  height: var(--lineup-avatar-height); min-height: 0;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  display: flex; align-items: stretch; justify-content: stretch;
+  width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; overflow: hidden;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot {
+  flex: 1 1 20%; width: auto; height: 100%; border: 0; background: rgba(243,237,224,.58);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  aspect-ratio: auto; transform: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center 24%;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-player {
+  padding: 16px 5px 4px; font-size: clamp(10px,.82vw,13px);
+}
+/* 小局已选英雄保持原尺寸，不随海报头像栏放大。 */
+.series-used-icon { flex: 0 0 auto; }
+
+/* 头像栏完整显示，并与 BP 栏统一米白金描边风格。 */
+.stage-avatar-bar:not(.is-complete) {
+  --lineup-avatar-height: clamp(118px,16vh,150px);
+  flex: 0 0 var(--lineup-avatar-height);
+  height: var(--lineup-avatar-height); min-height: 0;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  border: 1px solid rgba(184,148,79,.42); border-radius: 8px;
+  background: rgba(243,237,224,.94); overflow: hidden;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot {
+  border-right: 1px solid rgba(184,148,79,.2); background: rgba(243,237,224,.94);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot:last-child { border-right: 0; }
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  background: rgba(236,228,212,.82);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar img {
+  object-fit: contain; object-position: center bottom; background: transparent;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-player {
+  color: #574a34; background: linear-gradient(transparent,rgba(243,237,224,.96));
+}
+
+/* BP 英雄区向上扩展，半身像完整展示。 */
+.match-center-column .kbb-body .kbb-seat { height: clamp(210px,26vh,260px); }
+.match-center-column .kbb-body .kbb-seat .kbb-poster {
+  object-fit: contain; object-position: center top;
+}
+
+/* 头像无缝放大：每队五格按 5:1 自动撑高，格子与图片均无间隙。 */
+.stage-avatar-bar:not(.is-complete) {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 0; flex: 0 0 auto; height: auto; min-height: 0;
+  border: 1px solid rgba(184,148,79,.46); border-radius: 0; overflow: hidden;
+  background: rgba(243,237,224,.94);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  display: flex; width: 100%; height: auto; aspect-ratio: 5 / 1;
+  border: 0; border-radius: 0; background: rgba(243,237,224,.94); overflow: hidden;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot {
+  flex: 1 1 20%; width: auto; height: 100%; border: 0; border-right: 0;
+  background: rgba(243,237,224,.94);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  inset: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  border: 0; border-radius: 0; background: transparent;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+
+/* 头像缩至与 BP 半身像同宽：左右两组贴海报边缘，中间留空，四角圆角。 */
+.stage-avatar-bar:not(.is-complete) {
+  --lineup-avatar-size: calc((100vw - 32px - clamp(250px,21vw,320px)) / 10);
+  display: flex; align-items: stretch; justify-content: space-between;
+  gap: 0; flex: 0 0 auto; height: auto; min-height: 0;
+  border: 0; border-radius: 0; overflow: visible; background: transparent;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  flex: 0 0 calc(var(--lineup-avatar-size) * 5);
+  width: calc(var(--lineup-avatar-size) * 5);
+  height: auto; aspect-ratio: 5 / 1;
+  border: 1px solid rgba(184,148,79,.46); border-radius: 12px;
+  overflow: hidden; background: rgba(243,237,224,.94);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-slot {
+  flex: 0 0 var(--lineup-avatar-size); width: var(--lineup-avatar-size);
+  height: 100%; border: 0; background: rgba(243,237,224,.94);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar {
+  inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0;
+}
+.stage-avatar-bar:not(.is-complete) .lineup-avatar img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+
+/* 头像尺寸缩小三分之一，仍保持左右贴边、无缝和圆角。 */
+.stage-avatar-bar:not(.is-complete) {
+  --lineup-avatar-size: calc((100vw - 32px - clamp(250px,21vw,320px)) / 15);
+}
+
+/* 两组头像之间的小局已用英雄记录。 */
+.stage-avatar-center {
+  flex: 1 1 auto; min-width: 0; height: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 10px; color: #7b6238;
+}
+.stage-used-label {
+  flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+  color: #8a6a32; white-space: nowrap;
+}
+.stage-used-scroll {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.stage-used-scroll::-webkit-scrollbar { display: none; }
+.stage-used-empty { color: #a18d6d; font-size: 10px; }
+.stage-avatar-center .series-used-game { gap: 4px; }
+.stage-avatar-center .series-used-team { gap: 1px; }
+.stage-avatar-center .series-used-icon {
+  width: 18px; height: 18px; border-radius: 2px;
+}
+.stage-avatar-center .series-used-game-no { min-width: 18px; font-size: 9px; }
+
+/* 头像栏位于海报区与 BP 界面之间，上下间距一致。 */
+.stage-avatar-bar:not(.is-complete) {
+  margin-block: clamp(10px,1.6vh,16px);
+}
+
+/* 去除比赛模式栏间旧间距，由头像上下等距外边距统一控制。 */
+body.match-mode .match-center-column { gap: 0; }
+
+/* 小局已用面板：紧贴头像栏，逐局向下排列。 */
+.stage-avatar-stack {
+  display: flex; flex-direction: column; gap: 0;
+  flex: 0 0 auto; min-height: 0;
+  margin-block: clamp(10px,1.6vh,16px);
+}
+.stage-avatar-bar:not(.is-complete) { margin-block: 0; }
+.stage-used-panel {
+  display: flex; align-items: stretch; gap: 8px;
+  width: 100%; margin: 0; padding: 5px 9px 7px;
+  border: 1px solid rgba(184,148,79,.46); border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: rgba(243,237,224,.96); overflow: hidden;
+}
+.stage-used-panel[hidden] { display: none; }
+.stage-used-panel-label {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  width: 48px; padding-right: 8px; border-right: 1px solid rgba(184,148,79,.26);
+  color: #8a6a32; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+  writing-mode: vertical-rl; text-orientation: upright;
+}
+.stage-used-panel-rows {
+  flex: 1 1 auto; min-width: 0; max-height: clamp(84px,19vh,176px);
+  display: flex; flex-direction: column; gap: 2px;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+}
+.stage-used-panel .series-used-game {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 34px; padding: 2px 6px;
+  border-bottom: 1px solid rgba(184,148,79,.14);
+}
+.stage-used-panel .series-used-game:last-child { border-bottom: 0; }
+.stage-used-panel .series-used-icon {
+  width: 30px; height: 30px; border-radius: 4px;
+}
+.stage-used-panel .series-used-game-no { min-width: 24px; font-size: 10px; }
+.stage-avatar-stack:has(.stage-avatar-bar.is-complete) {
+  flex: 1 1 auto; min-height: 0; margin-block: 0;
+}
+
+/* 小局已用移回两队头像之间的正中间，并作为独立 UI 显示。 */
+.stage-avatar-bar:not(.is-complete) {
+  margin-block: clamp(10px,1.6vh,16px);
+}
+.stage-avatar-center {
+  flex: 1 1 auto; min-width: 0; height: 100%;
+  display: flex; align-items: stretch; justify-content: stretch;
+  margin-inline: clamp(8px,1vw,14px); padding: 0;
+  border: 1px solid rgba(184,148,79,.46); border-radius: 12px;
+  background: rgba(243,237,224,.96); overflow: hidden;
+}
+.stage-avatar-center .stage-used-panel {
+  display: flex; align-items: stretch; gap: 6px;
+  width: 100%; height: 100%; margin: 0; padding: 4px 7px;
+  border: 0; border-radius: 0; background: transparent; overflow: hidden;
+}
+.stage-avatar-center .stage-used-panel-label {
+  width: 30px; padding-right: 5px; font-size: 10px;
+  border-right: 1px solid rgba(184,148,79,.24);
+}
+.stage-avatar-center .stage-used-panel-rows {
+  display: flex; flex-direction: column; justify-content: center; gap: 1px;
+  flex: 1 1 auto; min-width: 0; max-height: 100%;
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+}
+.stage-avatar-center .series-used-game {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 30px; padding: 0 3px; border: 0;
+}
+.stage-avatar-center .series-used-icon { width: 26px; height: 26px; border-radius: 3px; }
+.stage-avatar-center .series-used-game-no { min-width: 18px; font-size: 9px; }
+.stage-used-empty { align-self: center; margin: 0 auto; color: #a18d6d; font-size: 10px; }
+
+/* 海报统一后：用上下等分弹性空间夹住头像栏，保证间隔一致。 */
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) {
+  display: grid;
+  grid-template-rows: auto minmax(14px,1fr) auto minmax(14px,1fr);
+  gap: 0; align-content: stretch;
+}
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::before,
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::after {
+  content: ""; min-height: 14px;
+}
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::before { grid-row: 2; }
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::after { grid-row: 4; }
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) .stage-top { grid-row: 1; }
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) .stage-avatar-bar {
+  grid-row: 3; margin-block: 0;
+}
+body.match-mode .match-center-column > .match-stage:has(.stage-avatar-bar.is-complete) {
+  display: flex; flex-direction: column; gap: 0;
+}
+body.match-mode .match-center-column > .match-stage:has(.stage-avatar-bar.is-complete)::before,
+body.match-mode .match-center-column > .match-stage:has(.stage-avatar-bar.is-complete)::after { display: none; }
+
+/* 网格布局中显式锁住头像栏高度，避免栅格自动行高压缩。 */
+.stage-avatar-bar:not(.is-complete) {
+  height: var(--lineup-avatar-size);
+  min-height: var(--lineup-avatar-size);
+}
+.stage-avatar-bar:not(.is-complete) .lineup-row {
+  height: 100%; aspect-ratio: auto;
+}
+
+/* 最终布局：海报区自适应剩余高度，头像栏上下间隔固定且相等。 */
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) {
+  display: flex; flex-direction: column; gap: 0; min-height: 0;
+}
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::before,
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete))::after {
+  display: none; content: none;
+}
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) .stage-top {
+  flex: 1 1 auto; height: auto; min-height: 180px; max-height: none;
+}
+body.match-mode .match-center-column > .match-stage:not(:has(.stage-avatar-bar.is-complete)) .stage-avatar-bar {
+  flex: 0 0 var(--lineup-avatar-size); margin-block: clamp(12px,1.6vh,16px);
+}
+
+/* 比赛模式海报区：队标与队名居中作为主视觉。 */
+.stage-team-card { position: relative; }
+.stage-team-head { position: relative; z-index: 3; justify-content: flex-end; }
+.stage-team-head .stage-team-title { flex: 1; justify-content: flex-end; }
+.stage-team-center {
+  position: absolute; left: 50%; top: 46%; z-index: 2;
+  transform: translate(-50%,-50%);
+  width: min(82%, 760px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: clamp(10px,1.3vh,18px);
+  text-align: center; pointer-events: none;
+}
+.stage-team-center .stage-team-logo,
+.stage-team-center .stage-team-logo img {
+  width: clamp(72px,6.4vw,112px); height: clamp(72px,6.4vw,112px);
+  object-fit: contain;
+}
+.stage-team-center .stage-logo-fallback {
+  width: clamp(72px,6.4vw,112px); height: clamp(72px,6.4vw,112px);
+  border-radius: 18px; font-size: 18px;
+}
+.stage-team-center .stage-team-display {
+  flex: 0 1 auto; width: 100%; text-align: center;
+  font-size: clamp(34px,4vw,64px); line-height: 1.1;
+}
+.stage-team-center .stage-team-name-input {
+  width: 100%; flex: 0 1 auto; text-align: center;
+  font-size: clamp(32px,3.7vw,58px); padding: 4px 10px;
+  pointer-events: auto;
+}
+.stage-team-center .stage-team-name-input:focus { background: rgba(255,255,255,.36); }
+
+/* 居中主视觉放在下拉与分路输入之间，避免遮挡。 */
+.stage-team-center { top: 40%; }
+
+/* 普通 BP 工作台：双方队伍选择弹窗。 */
+.team-pair-grid {
+  display: grid; grid-template-columns: minmax(0,1fr) 38px minmax(0,1fr);
+  align-items: end; gap: 12px; margin: 18px 0 12px;
+}
+.team-pair-side {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(255,255,255,.03);
+}
+.team-pair-side.is-blue { border-color: rgba(78,155,255,.35); }
+.team-pair-side.is-red { border-color: rgba(255,96,127,.35); }
+.team-pair-side > span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.team-pair-side select {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 7px;
+  background: rgba(8,14,23,.72); color: var(--text); font-size: 14px; font-weight: 700;
+}
+.team-pair-side.is-blue select { border-color: rgba(78,155,255,.35); }
+.team-pair-side.is-red select { border-color: rgba(255,96,127,.35); }
+.team-pair-swap {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: rgba(255,255,255,.04); color: var(--gold-2); cursor: pointer;
+}
+.team-pair-swap:hover { border-color: var(--gold); background: rgba(232,185,104,.08); }
+.team-pair-swap svg { width: 18px; height: 18px; }
+.team-pair-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 14px; }
+.team-pair-modal .update-actions { justify-content: flex-end; }
+@media (max-width: 620px) {
+  .team-pair-grid { grid-template-columns: 1fr; }
+  .team-pair-swap { justify-self: center; transform: rotate(90deg); }
+}
+
+/* 英雄池抽屉：锁住背后画布，稳定滚动条槽位，避免打开时整页抖动。 */
+body.pool-drawer-open { overflow: hidden; }
+.pool-drawer-root { contain: layout paint; }
+.pool-drawer { contain: layout paint; will-change: transform; }
+.pool-drawer .hero-grid { scrollbar-gutter: stable; overscroll-behavior: contain; }
+
+/* 比赛模式历史回看弹窗。 */
+.match-history-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+.match-history-item {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) auto auto;
+  align-items: center; gap: 12px; width: 100%;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px;
+  background: rgba(255,255,255,.035); color: var(--text); text-align: left; cursor: pointer;
+}
+.match-history-item:hover { border-color: rgba(232,185,104,.52); background: rgba(232,185,104,.07); }
+.match-history-no { color: var(--gold-2); font-family: var(--display); font-size: 18px; font-weight: 800; }
+.match-history-teams { min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.match-history-teams i { color: var(--dim); font-style: normal; font-size: 10px; margin: 0 4px; }
+.match-history-winner { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.match-history-action { display: flex; align-items: center; gap: 4px; color: var(--gold-2); font-size: 11px; white-space: nowrap; }
+.match-history-action svg { width: 14px; height: 14px; }
+.kpl-hud-tools [data-match-history] { min-width: 78px; }
+@media (max-width: 700px) {
+  .match-history-item { grid-template-columns: 44px minmax(0,1fr) auto; }
+  .match-history-winner { display: none; }
+}
+
+/* 全局音量：音乐与音效分开，普通/比赛模式共用。 */
+.audio-volume-settings { display: grid; gap: 9px; margin-top: 12px; }
+.audio-volume-row {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px 12px;
+  padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 9px;
+  background: rgba(255,255,255,.022);
+}
+.audio-volume-label b { display: block; color: var(--text); font-size: 12px; }
+.audio-volume-label small { display: block; margin-top: 2px; color: var(--dim); font-size: 9px; }
+.audio-volume-value {
+  min-width: 44px; align-self: center; text-align: right;
+  color: var(--gold-2); font-family: var(--display); font-size: 14px; font-weight: 800;
+}
+.audio-volume-row input[type="range"] {
+  grid-column: 1 / -1; width: 100%; height: 18px; margin: 0;
+  accent-color: var(--gold); cursor: pointer;
+}
+.audio-volume-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px; border-radius: 999px; background: rgba(184,148,79,.24);
+}
+.audio-volume-row input[type="range"]::-webkit-slider-thumb {
+  width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%;
+  background: var(--gold-2); border: 2px solid #fff5dc; appearance: none;
 }

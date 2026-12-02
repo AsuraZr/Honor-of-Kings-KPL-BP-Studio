@@ -1,11 +1,11 @@
-# Honor of Kings KPL-BP-Studio
+﻿# Honor of Kings KPL-BP-Studio
 
 ## English
 
 **Honor of Kings KPL-BP-Studio** is a local Ban/Pick analysis workbench for the Honor of Kings KPL professional league. It covers the 2026 Grand Finals, the 2026 KPL Summer Split, and combined two-season data, including hero ban/pick/win rates, team records, synergy probabilities, coach-side BP modeling, and incremental synchronization from the official Tencent match API.
 
-- **Version:** v1.3.3
-- **Latest update:** Match Mode stacks the hero picker above the BP board, uses the supplied match audio, allows match reset, and removes Chinese BP voice announcements.
+- **Version:** v1.4.4
+- **Latest update:** v1.4.4 fixes stale poster images inside the packaged app with versioned asset URLs and no-cache local assets.
 - **GitHub:** <https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - **Official KPL live page:** <https://kpl.qq.com/>
 - **Update fallback:** <https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>
@@ -24,9 +24,9 @@
 
 当前随包快照：**176 场系列赛 / 721 局 BP / 133 位英雄 / 18 支战队**，数据覆盖至 2026-10-22 18:00。
 
-**版本：v1.3.3**
+**版本：v1.4.4**
 
-- 最新更新：比赛 BP 界面移到英雄选择界面下方；使用你提供的全局 BP 与巅峰对决比赛音频；取消中文 BP 语音播报；比赛模式可重置比赛。
+- 最新更新：v1.4.4 修复软件内仍显示旧海报的问题，图片按版本刷新并禁用 WebView 长缓存。
 - GitHub 仓库：<https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - KPL 官方直播：<https://kpl.qq.com/>
 - 软件顶部“检查更新”会读取 GitHub 最新 Release；如无法更新，请点击备用链接：<https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>
@@ -60,7 +60,8 @@ KPL-BP-Studio.exe
 ```
 
 - 已打包 Python 运行时、网页、英雄头像素材、OpenCV 截图识别和 OCR 脚本，**不需要安装 Python**。
-- 启动后会自动打开浏览器；关闭控制台窗口即停止本地服务。
+- 默认打开 Windows 原生 WebView2 窗口，不依赖默认浏览器；关闭窗口即停止本地服务。
+- 仅当 WebView2 初始化失败时才回退到系统浏览器。需要强制使用浏览器模式时运行 `KPL-BP-Studio.exe --browser`。
 - 首次启动会把数据快照写到 exe 同目录的 `data`；如果该目录不可写，则使用 `%LOCALAPPDATA%\KPLBPStudio\data`。
 - 默认端口 `5170`；如被占用：
 
@@ -68,7 +69,7 @@ KPL-BP-Studio.exe
 KPL-BP-Studio.exe --port 5180
 ```
 
-- 未签名 exe 可能触发 Windows SmartScreen，需要手动选择“仍要运行”。
+- 自签名 exe 在其他电脑上可能触发 Windows SmartScreen，需要手动选择“仍要运行”。
 - 左上角“制作者：B站@摸鱼の修酱”水印可点击，会打开作者 B 站个人空间。
 
 ### 重新打包 exe（开发者）
@@ -77,10 +78,13 @@ KPL-BP-Studio.exe --port 5180
 
 ```bash
 pip install -r requirements.txt pyinstaller
-python -m PyInstaller --onefile --console --name KPL-BP-Studio ^
+python -m PyInstaller --onefile --windowed --name KPL-BP-Studio ^
   --icon build-assets/kpl-bp.ico ^
   --add-data "web;web" --add-data "data;data" ^
-  --add-data "ocr_windows.ps1;." ^
+  --add-data "ocr_windows.ps1;." --add-data "build-assets/kpl-bp.ico;." ^
+  --collect-all webview ^
+  --hidden-import=webview.platforms.edgechromium ^
+  --hidden-import=webview.platforms.winforms ^
   --hidden-import=cv2 --hidden-import=numpy ^
   --distpath . --workpath build --specpath build kpl_bp_studio.py
 ```
@@ -89,7 +93,7 @@ python -m PyInstaller --onefile --console --name KPL-BP-Studio ^
 
 ### 方式一：双击启动
 
-双击项目根目录下的 **`start-kpl-bp.bat`**。脚本会启动本地服务并打开：
+双击项目根目录下的 **`start-kpl-bp.bat`**。脚本会启动本地服务并优先打开原生 WebView2 桌面窗口；WebView2 不可用时才打开：
 
 ```text
 http://127.0.0.1:5170
@@ -101,13 +105,19 @@ http://127.0.0.1:5170
 
 ```bash
 cd kpl-bp-studio
-python server.py --open
+python server.py --desktop
 ```
 
 如果端口 5170 被占用：
 
 ```bash
-python server.py --port 5180 --open
+python server.py --port 5180 --desktop
+```
+
+强制使用外部浏览器：
+
+```bash
+python server.py --browser
 ```
 
 > `start-kpl-bp.bat` 会先验证 Python 是否真的可执行，避免把 Windows 应用商店的 `python.exe` 别名当成可用环境；也支持把便携运行时放在 `runtime\python.exe`。如果目标机器路径不同，请修改脚本里的 `PYTHON_FALLBACK`。
@@ -407,7 +417,7 @@ python sync.py
 # 忽略缓存，全量重新拉取（耗时较长）
 python sync.py --force
 
-# 只启动服务，不自动打开浏览器
+# 只启动服务，不打开桌面窗口或浏览器
 python server.py
 ```
 

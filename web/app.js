@@ -8,7 +8,7 @@
   const ALL = 'ALL';
   const SEASONS = ['KPL2026S3', 'KPL2026S2'];
   const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
-  const APP_VERSION = '1.3.3';
+  const APP_VERSION = '1.4.4';
   const GITHUB_OWNER = 'AsuraZr';
   const GITHUB_REPO = 'Honor-of-Kings-KPL-BP-Studio';
   const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
@@ -25,21 +25,47 @@
   const CHANGELOG_SEEN_KEY = 'kpl.changelogSeenVersion';
   const VERSION_HISTORY = [
     {
-      version: '1.3.3',
-      date: '2026-11-05',
+      version: '1.4.4',
+      date: '2026-11-29',
       zh: [
-        '取消 BP 中文语音播报',
-        '比赛模式允许重置当前系列赛',
-        '内置你提供的全局 BP 与巅峰对决比赛音频，并移除音乐曲目名称推荐',
-        '比赛 BP 界面移到英雄选择界面下方，不再被覆盖',
-        '保留 2026 年度总决赛动态背景和比赛 HUD'
+        '修复软件内仍显示旧海报的问题：图片资源按版本刷新，并禁用 WebView 长缓存',
+        '确保比赛模式海报、项羽原皮和指定英雄取景在升级后立即生效',
+        '重新发布比赛模式海报修复'
       ],
       en: [
-        'Removed Chinese BP voice announcements',
-        'Match Mode can reset the current series',
-        'Bundled the supplied Global BP and Peak Showdown audio; removed track-name suggestions',
-        'The BP interface now sits below the hero picker instead of being covered',
-        'Kept the 2026 Grand Finals dynamic backdrop and match HUD'
+        'Fixed stale posters inside the app by versioning asset URLs and disabling WebView long-term image caching',
+        'Ensured updated match posters, base Xiang Yu, and hero framing take effect immediately after upgrading',
+        'Republished the match-mode poster fixes'
+      ]
+    },
+    {
+      version: '1.4.3',
+      date: '2026-11-29',
+      zh: [
+        '重新裁切比赛模式 BP 完成后的竖版英雄海报，统一增加头顶留白',
+        '修正项羽、老夫子、盾山、镜等头像不在画面内的问题',
+        '普通与比赛模式共用音乐、音效独立音量，并显示百分比',
+        '新加入的国际服英雄补齐竖版头像占位'
+      ],
+      en: [
+        'Recropped completed-BP vertical hero posters with consistent headroom',
+        'Fixed off-frame heads for Xiang Yu, Lao Fu Zi, Dun Shan, and Jing',
+        'Shared independent music and sound-effect volume sliders with percentages',
+        'Added vertical fallbacks for newly imported global heroes'
+      ]
+    },
+    {
+      version: '1.4.2',
+      date: '2026-11-29',
+      zh: [
+        '音乐音效独立音量与百分比显示',
+        '普通模式和比赛模式共用音量设置',
+        '英雄语音播放时自动压低背景音乐'
+      ],
+      en: [
+        'Independent music and sound-effect volumes with percentages',
+        'Shared volume settings across Normal and Match modes',
+        'Music automatically ducks while entrance voices play'
       ]
     },
     {
@@ -751,8 +777,23 @@
   }
   const BO_OPTIONS = [1, 3, 5, 7, 9];
   const ROLE_ORDER = ['对抗路', '打野', '中路', '发育路', '游走'];
+  // Newly imported global/AoV heroes. The upstream snapshot still carries
+  // missing or incorrect lane roles for these ids, so normalize them on every
+  // data load (including incremental syncs).
+  const GLOBAL_HERO_ROLE_OVERRIDES = new Map([
+    [630, ['中路']],    // 莉莉安
+    [632, ['对抗路']],  // 绯泪
+    [633, ['发育路']],  // 卡芬妮
+    [646, ['打野']],    // 刀锋宝贝
+    [648, ['打野']],    // 星葵
+    [649, ['游走']],    // 皮皮
+    [652, ['发育路']]   // 索文
+  ]);
   const ROLE_SHORT = { 对抗路: '对抗', 打野: '打野', 中路: '中路', 发育路: '发育', 游走: '游走' };
   const ROLE_CLASS = { 对抗路: 'role-1', 打野: 'role-2', 中路: 'role-3', 发育路: 'role-4', 游走: 'role-5' };
+  function laneIconUrl(laneIndex) {
+    return assetUrl(`assets/roles/lane-${Number(laneIndex) + 1}.png`);
+  }
   const STORAGE_KEY = 'kpl-bp-studio-state-v2';
 
   // Standard KPL 10-ban / 10-pick sequence, matching the official BP order.
@@ -810,8 +851,12 @@
     changelogOpen: false,
     matchMode: false,
     matchClock: null,
+    matchPaused: false,
     matchAudio: null,
     matchSound: true,
+    normalSound: false,
+    musicVolume: 45,
+    sfxVolume: 100,
     matchAutoBusy: false,
     matchMusicUrls: { global: '', peak: '' },
     matchMusicNames: { global: '', peak: '' },
@@ -959,6 +1004,8 @@
     ).join('');
   }
   function heroRoles(hero) {
+    const fixed = GLOBAL_HERO_ROLE_OVERRIDES.get(Number(hero?.id));
+    if (fixed) return [...fixed];
     return Array.isArray(hero?.roles) && hero.roles.length ? hero.roles : ['游走'];
   }
 
@@ -1022,9 +1069,16 @@
   /* ---------------------------------------------------------
      Images
      --------------------------------------------------------- */
+  function assetUrl(path) {
+    if (!path) return path;
+    if (/^(?:https?:|data:|blob:)/i.test(path)) return path;
+    const sep = path.includes('?') ? '&' : '?';
+    return `${path}${sep}v=${encodeURIComponent(APP_VERSION)}`;
+  }
+
   function heroImage(hero, className = '', alt = null) {
     if (!hero) return '';
-    const local = safeUrl(hero.localIcon);
+    const local = assetUrl(safeUrl(hero.localIcon));
     const remote = safeUrl(hero.remoteIcon);
     const src = local || remote;
     if (!src) return `<span class="${className} hero-img-fallback">${esc((hero.name || '?').slice(0, 1))}</span>`;
@@ -1034,9 +1088,23 @@
     return `<img class="${className}" src="${esc(src)}" alt="${esc(alt || hero.name || '')}" loading="lazy" decoding="async" referrerpolicy="no-referrer"${fallback}>`;
   }
 
+  // 无官方竖版海报、需回退小头像的英雄
+  function heroPosterUrl(hero) {
+    if (!hero) return '';
+    return assetUrl(`assets/halves/${hero.id}.png`);
+  }
+  function heroPosterImage(hero, className = '', alt = null) {
+    const poster = heroPosterUrl(hero);
+    if (!poster) return heroImage(hero, className, alt);
+    const local = safeUrl(hero.localIcon);
+    // 半身像加载失败时回退本地小头像
+    const fb = local ? ` onerror="this.onerror=null;this.src='${esc(local)}';this.classList.add('is-fallback')"` : '';
+    return `<img class="${className}" src="${esc(poster)}" alt="${esc(alt || hero.name || '')}" loading="lazy" decoding="async"${fb}>`;
+  }
+
   function teamImage(team, className = '', alt = null) {
     if (!team) return '';
-    const local = team.id ? `assets/teams/${encodeURIComponent(team.id)}.png` : '';
+    const local = team.id ? assetUrl(`assets/teams/${encodeURIComponent(team.id)}.png`) : '';
     const remote = safeUrl(team.logo);
     const src = local || remote;
     if (!src) return `<span class="${className} team-img-fallback">${esc((team.short || team.name || '?').slice(0, 2))}</span>`;
@@ -1067,6 +1135,13 @@
     if (saved.lang === 'en' || saved.lang === 'zh') state.lang = saved.lang;
     if (typeof saved.matchMode === 'boolean') state.matchMode = saved.matchMode;
     if (typeof saved.matchSound === 'boolean') state.matchSound = saved.matchSound;
+    if (typeof saved.normalSound === 'boolean') state.normalSound = saved.normalSound;
+    if (Number.isFinite(Number(saved.musicVolume))) {
+      state.musicVolume = Math.max(0, Math.min(100, Math.round(Number(saved.musicVolume))));
+    }
+    if (Number.isFinite(Number(saved.sfxVolume))) {
+      state.sfxVolume = Math.max(0, Math.min(100, Math.round(Number(saved.sfxVolume))));
+    }
     if (saved.season === ALL || SEASONS.includes(saved.season)) state.season = saved.season;
     if (state.season !== ALL) {
       state.standingsSeason = state.season;
@@ -1094,6 +1169,9 @@
         lang: state.lang,
         matchMode: state.matchMode,
         matchSound: state.matchSound,
+        normalSound: state.normalSound,
+        musicVolume: state.musicVolume,
+        sfxVolume: state.sfxVolume,
         season: state.season,
         drafts: state.drafts,
         heroTableSort: state.heroTableSort,
@@ -1764,6 +1842,12 @@
       bo: size,
       blueTeam: String(defaults.blue),
       redTeam: String(defaults.red),
+      blueName: '',
+      redName: '',
+      blueCustom: false,
+      redCustom: false,
+      bluePlayers: Array(5).fill(''),
+      redPlayers: Array(5).fill(''),
       currentGame: 1,
       peakActiveSide: 'blue',
       complete: false,
@@ -1862,6 +1946,14 @@
     const validTeam = (id) => id === ALL || state.teamMap.has(String(id));
     if (validTeam(input.blueTeam)) series.blueTeam = String(input.blueTeam);
     if (validTeam(input.redTeam)) series.redTeam = String(input.redTeam);
+    if (typeof input.blueName === 'string') series.blueName = input.blueName;
+    if (typeof input.redName === 'string') series.redName = input.redName;
+    series.blueCustom = typeof input.blueCustom === 'boolean' ? input.blueCustom : Boolean(series.blueName.trim());
+    series.redCustom = typeof input.redCustom === 'boolean' ? input.redCustom : Boolean(series.redName.trim());
+    const normPlayers = (arr) => Array.from({ length: 5 }, (_, i) =>
+      (Array.isArray(arr) && typeof arr[i] === 'string') ? arr[i] : '');
+    series.bluePlayers = normPlayers(input.bluePlayers);
+    series.redPlayers = normPlayers(input.redPlayers);
     series.currentGame = Math.min(bo, Math.max(1, Math.round(Number(input.currentGame) || 1)));
     series.peakActiveSide = input.peakActiveSide === 'red' ? 'red' : 'blue';
     for (let index = 0; index < bo; index += 1) {
@@ -2391,6 +2483,7 @@
     $('#checkUpdateBtn')?.addEventListener('click', () => checkAppUpdate());
     $('#langToggle')?.addEventListener('click', () => setLanguage(state.lang === 'en' ? 'zh' : 'en'));
     $('#matchModeToggle')?.addEventListener('click', () => setMatchMode(!state.matchMode));
+    $('#musicBtn')?.addEventListener('click', openMatchMusicModal);
     $('#matchHud')?.addEventListener('click', (event) => {
       if (event.target.closest('[data-match-exit]')) {
         setMatchMode(false);
@@ -2405,6 +2498,27 @@
         return;
       }
       if (event.target.closest('[data-match-music]')) openMatchMusicModal();
+      if (event.target.closest('[data-match-winner]')) {
+        openMatchWinnerModal();
+        return;
+      }
+      if (event.target.closest('[data-match-history]')) {
+        if (isReviewingDraft()) {
+          state.reviewGameNo = null;
+          renderDraftDynamic();
+        } else {
+          openMatchHistoryModal();
+        }
+        return;
+      }
+      if (event.target.closest('[data-match-swap]')) {
+        swapCurrentSides();
+        return;
+      }
+      if (event.target.closest('[data-match-pause]')) {
+        toggleMatchPause();
+        return;
+      }
       if (event.target.closest('[data-match-reset]')) {
         if (!window.confirm('确定重置当前比赛吗？会清空本场全部 BP，但保留比赛模式和战队。')) return;
         const series = getSeries();
@@ -2454,6 +2568,9 @@
 
   function init() {
     restorePrefs();
+    state.matchMode = false; // 每次启动默认进入普通 BP 界面
+    // 没有显式 hash 时始终从普通 BP 工作台开始，而不是上次浏览的数据页。
+    if (!parseHash()) state.view = 'draft';
     bindGlobalUI();
     const versionLabel = $('#appVersion');
     if (versionLabel) versionLabel.textContent = `v${APP_VERSION}`;
@@ -2472,31 +2589,7 @@
      Draft room
      --------------------------------------------------------- */
   function renderDraftPage(app) {
-    const draft = getDraft();
-    app.innerHTML = `
-      <section class="page" id="draftPage">
-        <div class="page-head">
-          <div>
-            <div class="page-kicker"><i></i><span>SERIES DRAFT ROOM · GLOBAL BP</span></div>
-            <h1 class="page-title">BP <em>演练室</em></h1>
-            <p class="page-sub" id="draftSub"></p>
-          </div>
-          <div class="head-actions">
-            <button class="btn ghost" id="importDraftBtn" type="button">${ICONS.upload} 导入 BP</button>
-            <button class="btn ghost" id="copyDraftBtn" type="button">${ICONS.copy} 复制本局</button>
-            <button class="btn ghost danger" id="resetDraftBtn" type="button">${ICONS.trash} 重置本局</button>
-          </div>
-        </div>
-
-        <div id="seriesBar"></div>
-
-        <div class="draft-scoreboard">
-          <div id="bluePanel"></div>
-          <div id="phasePanel"></div>
-          <div id="redPanel"></div>
-        </div>
-
-        <div class="draft-main">
+    const poolPanelHtml = `
           <section class="panel pool-panel" aria-label="英雄池">
             <div class="pool-head">
               <div>
@@ -2525,12 +2618,74 @@
               </div>
             </div>
             <div class="hero-grid" id="heroGrid" aria-label="可选英雄"></div>
-          </section>
-          <aside class="panel coach-panel" id="coachPanel" aria-label="教练席建议"></aside>
-        </div>
+          </section>`;
 
-        <div class="draft-analysis" id="draftAnalysis"></div>
-      </section>`;
+    if (state.matchMode) {
+      app.innerHTML = `
+        <section class="page" id="draftPage">
+          <div class="match-center-column">
+            <div class="match-stage">
+              <div class="stage-top">
+                <div class="stage-side stage-side-blue" id="stageBlue"></div>
+                <div class="stage-side stage-side-red" id="stageRed"></div>
+              </div>
+              <div class="stage-avatar-bar" id="stageAvatarBar"></div>
+            </div>
+            <div id="phasePanel"></div>
+          </div>
+
+          <div class="stage-current" id="stageCurrent"></div>
+
+          <button class="pool-drawer-fab" id="openPoolDrawer" type="button">
+            ${ICONS.search}<span>选择英雄</span>
+          </button>
+          <div class="pool-drawer-root" id="poolDrawerRoot" hidden>
+            <div class="pool-drawer-overlay" data-close-drawer></div>
+            <aside class="pool-drawer" id="poolDrawer" aria-label="英雄选择">
+              <div class="pool-drawer-head">
+                <strong>选择英雄</strong>
+                <button type="button" class="pool-drawer-close" data-close-drawer aria-label="关闭">×</button>
+              </div>
+              ${poolPanelHtml}
+            </aside>
+          </div>
+
+
+          <aside class="panel coach-panel" id="coachPanel" aria-label="教练席建议" hidden></aside>
+          <div class="draft-analysis" id="draftAnalysis" hidden></div>
+        </section>`;
+    } else {
+      app.innerHTML = `
+        <section class="page" id="draftPage">
+          <div class="page-head">
+            <div>
+              <div class="page-kicker"><i></i><span>SERIES DRAFT ROOM · GLOBAL BP</span></div>
+              <h1 class="page-title">BP <em>演练室</em></h1>
+              <p class="page-sub" id="draftSub"></p>
+            </div>
+            <div class="head-actions">
+              <button class="btn ghost" id="importDraftBtn" type="button">${ICONS.upload} 导入 BP</button>
+              <button class="btn ghost" id="copyDraftBtn" type="button">${ICONS.copy} 复制本局</button>
+              <button class="btn ghost danger" id="resetDraftBtn" type="button">${ICONS.trash} 重置本局</button>
+            </div>
+          </div>
+
+          <div id="seriesBar"></div>
+
+          <div class="draft-scoreboard">
+            <div id="bluePanel"></div>
+            <div id="phasePanel"></div>
+            <div id="redPanel"></div>
+          </div>
+
+          <div class="draft-main">
+            ${poolPanelHtml}
+            <aside class="panel coach-panel" id="coachPanel" aria-label="教练席建议"></aside>
+          </div>
+
+          <div class="draft-analysis" id="draftAnalysis"></div>
+        </section>`;
+    }
     const search = $('#draftSearch');
     if (search) search.value = state.draftFilter.q;
     const sort = $('#draftSort');
@@ -2658,6 +2813,10 @@
         setGameWinner(winnerSide);
         return;
       }
+      if (event.target.closest('[data-change-teams]')) {
+        openTeamPairModal();
+        return;
+      }
       if (event.target.closest('[data-swap-sides]')) {
         if (!canEditCurrentGame()) {
           toast('本局已确认或正在回看，不能换边', 'info');
@@ -2694,6 +2853,47 @@
       const side = select.dataset.teamSide;
       changeTeam(side, select.value);
     });
+    // Custom team / player name inputs: save every keystroke, re-render on blur.
+    page.addEventListener('input', (event) => {
+      const teamInput = event.target.closest('input[data-team-name]');
+      if (teamInput) {
+        const series = getSeries();
+        const side = teamInput.dataset.teamName === 'blue' ? 'blue' : 'red';
+        series[side === 'blue' ? 'blueName' : 'redName'] = teamInput.value;
+        saveDrafts();
+        document.querySelectorAll(`.kbb-tname-${side} .kbb-tname-text`).forEach((node) => {
+          node.textContent = teamDisplayName(side);
+        });
+        return;
+      }
+      const playerInput = event.target.closest('input[data-player-side]');
+      if (playerInput) {
+        const series = getSeries();
+        const side = playerInput.dataset.playerSide;
+        const idx = Number(playerInput.dataset.playerIndex);
+        series[side === 'blue' ? 'bluePlayers' : 'redPlayers'][idx] = playerInput.value;
+        saveDrafts();
+        document.querySelectorAll(`[data-player-name-side="${side}"][data-player-name-index="${idx}"]`).forEach((node) => {
+          node.textContent = playerDisplayName(side, idx);
+        });
+      }
+    });
+    page.addEventListener('change', (event) => {
+      if (event.target.closest('input[data-team-name], input[data-player-side]')) {
+        renderDraftDynamic();
+      }
+    });
+    // Drawer open/close (match mode only).
+    $('#openPoolDrawer')?.addEventListener('click', openPoolDrawer);
+    page.addEventListener('click', (event) => {
+      if (event.target.closest('[data-close-drawer]')) {
+        closePoolDrawer();
+        return;
+      }
+      if (event.target.closest('[data-open-drawer]')) {
+        openPoolDrawer();
+      }
+    });
     $('#importDraftBtn')?.addEventListener('click', openImportDraftModal);
     $('#copyDraftBtn')?.addEventListener('click', copyDraft);
     $('#resetDraftBtn')?.addEventListener('click', resetDraft);
@@ -2710,8 +2910,19 @@
     }
     const series = getSeries();
     const game = getGame();
+    if (teamId === '__custom__') {
+      series[side === 'blue' ? 'blueCustom' : 'redCustom'] = true;
+      saveDrafts();
+      renderDraftDynamic();
+      return;
+    }
+    series[side === 'blue' ? 'blueCustom' : 'redCustom'] = false;
     const current = gameTeams(series, game);
-    if (String(current[side]) === String(teamId)) return;
+    if (String(current[side]) === String(teamId)) {
+      saveDrafts();
+      renderDraftDynamic();
+      return;
+    }
     const otherTeam = side === 'blue' ? current.red : current.blue;
     if (String(teamId) !== ALL && String(otherTeam) === String(teamId)) {
       toast('蓝方和红方不能是同一支战队');
@@ -2942,6 +3153,7 @@
           ${BO_OPTIONS.map((bo) => `<button type="button" class="bo-option ${series.bo === bo ? 'is-active' : ''}" data-bo-option="${bo}">BO${bo}</button>`).join('')}
         </div>
         <div class="series-actions">
+          <button class="btn sm ghost" type="button" data-change-teams ${reviewing || series.complete ? 'disabled' : ''} title="${reviewing ? '回看模式不能更换战队' : series.complete ? '系列赛已结束' : '同时更改蓝方和红方战队'}">${ICONS.users} 更改双方队伍</button>
           <button class="btn sm ${game.swapSides ? 'primary' : 'ghost'}" type="button" data-swap-sides ${swapDisabled ? 'disabled' : ''} title="${swapDisabled ? '本局 BP 已开始或结束，无法换边' : '在 BP 开始前交换蓝/红方战队'}">${ICONS.swap} ${game.swapSides ? '换回原边' : '本局换边'}</button>
           <span class="tag gold">${series.bo === 1 ? '单局' : `${series.bo} 局系列赛`}</span>
           <button class="btn sm ghost" type="button" data-reset-series>${ICONS.trash} 重置系列赛</button>
@@ -2964,6 +3176,24 @@
   function teamName(teamId) {
     if (!teamId || teamId === ALL) return '全KPL';
     return state.teamMap.get(String(teamId))?.name || String(teamId);
+  }
+
+  // Custom team name for a side (blue/red); falls back to the real team name.
+  function teamDisplayName(side) {
+    const series = getSeries();
+    const game = getViewGame();
+    const customMode = series[side === 'blue' ? 'blueCustom' : 'redCustom'];
+    const custom = series[side === 'blue' ? 'blueName' : 'redName'];
+    if (customMode) return custom && custom.trim() ? custom.trim() : '自定义队伍';
+    return teamName(gameTeamId(series, game, side));
+  }
+
+  // Custom player name for a side/lane slot; empty falls back to the lane name.
+  function playerDisplayName(side, slot) {
+    const series = getSeries();
+    const custom = series[side === 'blue' ? 'bluePlayers' : 'redPlayers']?.[slot];
+    if (custom && custom.trim()) return custom.trim();
+    return ROLE_ORDER[slot] || '';
   }
 
   function teamOptions(selected, season) {
@@ -3035,14 +3265,20 @@
     const complete = picks && picks.length === 5 && picks.every(Boolean);
     if (complete) {
       const assigned = assignedPickRoles(picks) || [];
-      const ordered = isBlue ? assigned : [...assigned].reverse();
-      return ordered.map(({ hero, role, exact, pickIndex }) => ({
-        hero,
-        label: ROLE_SHORT[role] || role,
-        role,
-        exact,
-        index: pickIndex
-      }));
+      const hasFiveDistinctLanes = assigned.length === 5
+        && new Set(assigned.map((entry) => entry.role)).size === 5;
+      if (hasFiveDistinctLanes) {
+        const ordered = isBlue ? assigned : [...assigned].reverse();
+        return ordered.map(({ hero, role, exact, pickIndex }) => ({
+          hero,
+          label: ROLE_SHORT[role] || role,
+          role,
+          exact,
+          index: pickIndex
+        }));
+      }
+      // A non-standard lineup still keeps five stable broadcast positions;
+      // never collapse several heroes onto the same lane column.
     }
     const ordered = picks.map((heroId, index) => ({
       hero: heroId ? state.heroMap.get(Number(heroId)) : null,
@@ -3144,6 +3380,397 @@
     return '次轮选人';
   }
 
+  // The side whose hero is featured in the top poster area: the current action
+  // side, or the side of the last pick when reviewing / complete.
+  function featuredSide() {
+    const game = getViewGame();
+    const action = currentAction(getDraft());
+    if (action) return action.side;
+    const last = [...(game.actions || [])].reverse().find((a) => a.type === 'pick');
+    return last ? last.side : 'blue';
+  }
+
+  // A Pick reveals the original-skin landscape poster over that side's team
+  // card. The card then fades into the matching avatar position below.
+  function renderStagePoster(side) {
+    const game = getViewGame();
+    const last = state.lastAction;
+    if (!last || last.side !== side || Date.now() - last.ts >= 5000) return '';
+    const hero = state.heroMap.get(Number(last.heroId));
+    if (!hero) return '';
+    return `<div class="stage-poster" aria-hidden="true">
+      <div class="stage-poster-card is-${side} is-just">
+        <img class="stage-poster-img" src="${assetUrl(`assets/posters/${hero.id}.jpg`)}" alt="${esc(hero.name)}" decoding="async"
+          onload="this.closest('.stage-top')?.style.setProperty('--stage-poster-height',(this.naturalHeight/this.naturalWidth).toFixed(5))"
+          onerror="this.onerror=null;this.src='${assetUrl(`assets/halves/${hero.id}.png`)}';">
+        <div class="stage-poster-name">${esc(hero.name)}</div>
+      </div>
+    </div>`;
+  }
+
+  // Both teams have their own editable name and five editable players. Empty
+  // player inputs display the lane name. Red is mirrored throughout.
+  function renderStageTeamCard(side) {
+    const series = getSeries();
+    const game = getViewGame();
+    const teamId = gameTeamId(series, game, side);
+    const team = state.teamMap.get(String(teamId));
+    const logo = team ? teamImage(team, 'stage-team-logo') : '<span class="stage-logo-fallback">KPL</span>';
+    const players = series[side === 'blue' ? 'bluePlayers' : 'redPlayers'];
+    const nameVal = series[side === 'blue' ? 'blueName' : 'redName'];
+    const customMode = series[side === 'blue' ? 'blueCustom' : 'redCustom'];
+    const options = `${teamOptions(teamId, series.season)}<option value="__custom__" ${customMode ? 'selected' : ''}>自定义队伍</option>`;
+    const lanes = side === 'blue' ? [0, 1, 2, 3, 4] : [4, 3, 2, 1, 0];
+    const cols = lanes.map((i) =>
+      `<div class="stage-player-col">
+        <img class="stage-player-lane" src="${laneIconUrl(i)}" alt="${esc(ROLE_ORDER[i])}" decoding="async">
+        <input class="stage-player-input" data-player-side="${side}" data-player-index="${i}"
+          value="${esc(players[i] || '')}" maxlength="16" placeholder="${esc(ROLE_ORDER[i])}"
+          aria-label="${side === 'blue' ? '蓝方' : '红方'}${ROLE_ORDER[i]}选手名" />
+      </div>`).join('');
+    return `<div class="stage-team">
+      <div class="stage-team-card is-${side}">
+        <div class="stage-team-head">
+          <div class="stage-team-title">
+            <select class="stage-team-select" data-team-side="${side}" aria-label="选择${side === 'blue' ? '蓝方' : '红方'}战队">${options}</select>
+          </div>
+        </div>
+        <div class="stage-team-center">
+          ${logo}
+          ${customMode
+            ? `<input class="stage-team-name-input" data-team-name="${side}" value="${esc(nameVal || '')}" maxlength="24" placeholder="输入自定义队名" aria-label="自定义战队名" />`
+            : `<strong class="stage-team-display">${esc(teamName(teamId))}</strong>`}
+        </div>
+        <div class="stage-player-cols">${cols}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderStageSide(side) {
+    return `${renderStageTeamCard(side)}${renderStagePoster(side)}`;
+  }
+
+  // Standalone pick-seat renderer, shared by the avatar bar and reused by the
+  // bottom board. Empty current seat opens the drawer; filled seat shows poster.
+  function renderPickSeats(side) {
+    const game = getViewGame();
+    const editable = canEditCurrentGame();
+    const action = currentAction(getDraft());
+    const sd = game[side];
+    const isBlue = side === 'blue';
+    const slots = sidePickSlots(sd.picks, isBlue);
+    const nextSlot = choosePickSlot(sd);
+    return slots.map(({ hero, label, role, index }) => {
+      const slotIndex = Number.isInteger(index) ? index : sd.picks.indexOf(hero?.id);
+      const isCurrent = editable && action && action.type === 'pick'
+        && action.side === side && slotIndex === nextSlot;
+      if (!hero) {
+        const laneIndex = Number.isInteger(slotIndex) ? slotIndex : 0;
+        const iconHtml = `<img class="kbb-lane-icon" src="${laneIconUrl(laneIndex)}" alt="${esc(ROLE_ORDER[laneIndex] || '')}" decoding="async">`;
+        return `<div class="kbb-seat is-empty is-poster-seat ${isCurrent ? 'is-current' : ''}" data-open-drawer>
+          ${iconHtml}
+          <span class="kbb-player-name" data-player-name-side="${side}" data-player-name-index="${laneIndex}">${esc(playerDisplayName(side, laneIndex))}</span>
+        </div>`;
+      }
+      const just = state.lastAction?.heroId === hero.id && Date.now() - state.lastAction.ts < 1200;
+      return `<button type="button" class="kbb-seat is-filled is-poster-seat ${just ? 'is-just' : ''}" data-inspect-hero="${hero.id}" data-slot-type="pick" data-slot-side="${side}" data-slot-index="${slotIndex}" title="${esc(hero.name)}">
+        ${heroPosterImage(hero, 'kbb-poster', hero.name)}
+        <span class="kbb-player-name" data-player-name-side="${side}" data-player-name-index="${slotIndex}">${esc(playerDisplayName(side, slotIndex))}</span>
+      </button>`;
+    }).join('');
+  }
+
+  // Avatar-to-poster continuity: each hero stays in the same lane cell. Before
+  // completion the cell is an avatar; afterwards the original-skin vertical
+  // poster grows in exactly that position, with the other team mirrored.
+  function renderStageLineup(side) {
+    const game = getViewGame();
+    const complete = gameIsComplete(game);
+    const isBlue = side === 'blue';
+    const slots = sidePickSlots(game[side].picks, isBlue);
+    return slots.map(({ hero, role, index }, visibleIndex) => {
+      const pickIndex = Number.isInteger(index) ? index : 0;
+      const laneIndex = role ? Math.max(0, ROLE_ORDER.indexOf(role)) : pickIndex;
+      const player = playerDisplayName(side, laneIndex);
+      const just = hero && state.lastAction?.heroId === hero.id
+        && state.lastAction?.side === side && Date.now() - state.lastAction.ts < 1800;
+      if (!hero) {
+        return `<div class="lineup-slot is-empty" style="--slot-index:${visibleIndex}" data-open-drawer>
+          <img class="lineup-lane" src="${laneIconUrl(laneIndex)}" alt="${esc(ROLE_ORDER[laneIndex])}">
+          <span class="lineup-player" data-player-name-side="${side}" data-player-name-index="${laneIndex}">${esc(player)}</span>
+        </div>`;
+      }
+      return `<button type="button" class="lineup-slot is-filled ${just ? 'is-just' : ''}" style="--slot-index:${visibleIndex}"
+        data-inspect-hero="${hero.id}" data-slot-type="pick" data-slot-side="${side}" data-slot-index="${pickIndex}" title="${esc(hero.name)}">
+        <span class="lineup-avatar">${heroImage(hero, '', hero.name)}</span>
+        <img class="lineup-poster" src="${assetUrl(`assets/vertical/${hero.id}.jpg`)}" alt="${esc(hero.name)}" loading="lazy"
+          onerror="this.onerror=null;this.src='${assetUrl(`assets/halves/${hero.id}.png`)}';">
+        <img class="lineup-poster-lane" src="${laneIconUrl(laneIndex)}" alt="${esc(ROLE_ORDER[laneIndex])}">
+        <span class="lineup-player" data-player-name-side="${side}" data-player-name-index="${laneIndex}">${esc(player)}</span>
+        <span class="lineup-hero-name" aria-hidden="true">${esc(hero.name)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  function renderStageAvatarBar() {
+    const complete = gameIsComplete(getViewGame());
+    const center = complete ? '' : `<div class="stage-avatar-center">${renderStageUsedPanel()}</div>`;
+    return `<div class="lineup-row lineup-row-blue">${renderStageLineup('blue')}</div>
+      ${center}
+      <div class="lineup-row lineup-row-red">${renderStageLineup('red')}</div>`;
+  }
+
+  function renderStageUsedPanel() {
+    const used = renderSeriesUsedBar();
+    return `<div class="stage-used-panel">
+      <span class="stage-used-panel-label">小局已用</span>
+      <div class="stage-used-panel-rows">${used || '<span class="stage-used-empty">暂无</span>'}</div>
+    </div>`;
+  }
+
+  // Compact current-game band (replaces the G1/G2 used-heroes listing).
+  function renderStageCurrent() {
+    const game = getViewGame();
+    const series = getSeries();
+    return `<div class="stage-current-inner">
+      <span class="stage-current-label">当前</span>
+      <b>第 ${game.no} 局</b>
+    </div>`;
+  }
+
+  // Completed-game picks, kept in the exact post-BP lane order. Each game is a
+  // compact horizontal group so a full BO7 does not push the BP board away.
+  function renderSeriesUsedBar() {
+    const series = getSeries();
+    const games = series.games.filter((game) => gameIsComplete(game));
+    return games.map((game) => {
+      const icons = (side) => sidePickSlots(game[side].picks, side === 'blue').map(({ hero }) => {
+        if (!hero) return '<span class="series-used-icon is-empty"></span>';
+        return `<span class="series-used-icon" title="${esc(hero.name)}">${heroImage(hero, '', hero.name)}</span>`;
+      }).join('');
+      const teams = gameTeams(series, game);
+      return `<section class="series-used-game" aria-label="第 ${game.no} 局已使用英雄">
+        <div class="series-used-team is-blue" title="${esc(teamDisplayName('blue'))} · 蓝方">${icons('blue')}</div>
+        <span class="series-used-game-no">G${game.no}</span>
+        <div class="series-used-team is-red" title="${esc(teamDisplayName('red'))} · 红方">${icons('red')}</div>
+      </section>`;
+    }).join('');
+  }
+
+  function renderMatchScoreboard() {
+    const series = getSeries();
+    const game = getViewGame();
+    const draft = getDraft();
+    const action = currentAction(draft);
+    const complete = gameIsComplete(game);
+    const winnerTeam = seriesWinner(series);
+    const canAdvance = Boolean(game.winner) && !winnerTeam;
+    const reviewing = isReviewingDraft();
+    const editable = canEditCurrentGame();
+    const teams = gameTeams(series, game);
+    const score = seriesScore(series);
+    const blueScore = score[String(teams.blue)] || 0;
+    const redScore = score[String(teams.red)] || 0;
+    const peak = game.mode === 'peak';
+    const blueTeam = state.teamMap.get(String(teams.blue));
+    const redTeam = state.teamMap.get(String(teams.red));
+    const blueLogo = blueTeam ? teamImage(blueTeam, 'kbb-logo') : '<span class="kbb-logo-fallback">KPL</span>';
+    const redLogo = redTeam ? teamImage(redTeam, 'kbb-logo') : '<span class="kbb-logo-fallback">KPL</span>';
+    const nextLabel = winnerTeam
+      ? '系列赛结束'
+      : !game.winner
+        ? '请先选本局胜方'
+        : series.currentGame >= series.games.length
+          ? '完成系列赛'
+          : '进入下一局';
+    const phaseWord = peak ? 'PEAK' : (action ? (action.type === 'ban' ? 'BAN' : 'PICK') : '');
+
+    function banMini(side) {
+      const isBlue = side === 'blue';
+      const sd = game[side];
+      const slots = isBlue ? sd.bans : [...sd.bans].reverse();
+      return slots.map((heroId, idx) => {
+        const slotIndex = isBlue ? idx : sd.bans.length - 1 - idx;
+        const hero = heroId ? state.heroMap.get(Number(heroId)) : null;
+        if (!hero) return '<span class="kbb-mini-slot is-empty"></span>';
+        return `<button type="button" class="kbb-mini-slot" data-inspect-hero="${hero.id}" data-slot-type="ban" data-slot-side="${side}" data-slot-index="${slotIndex}" title="${esc(hero.name)}">
+          ${heroImage(hero, '', hero.name)}
+        </button>`;
+      }).join('');
+    }
+
+    // Bottom-board player row: lane icon + editable name for each of 5 slots.
+    function playerRow(side) {
+      const players = series[side === 'blue' ? 'bluePlayers' : 'redPlayers'];
+      return players.map((val, i) =>
+        `<div class="kbb-player-col">
+          <img class="kbb-player-lane" src="${laneIconUrl(i)}" alt="${esc(ROLE_ORDER[i])}" decoding="async">
+          <input class="kbb-player-input" data-player-side="${side}" data-player-index="${i}"
+            value="${esc(val || '')}" maxlength="16" placeholder="${esc(ROLE_ORDER[i])}"
+            aria-label="${side === 'blue' ? '蓝方' : '红方'}${ROLE_ORDER[i]}选手名" />
+        </div>`).join('');
+    }
+
+    let actionsHtml = '';
+    if (reviewing) {
+      actionsHtml = `<span class="kbb-note">${ICONS.check} 只读回看 · 不可修改英雄</span>
+        <button class="btn sm ghost" type="button" data-review-current>返回当前 G${series.currentGame} ${ICONS.arrow}</button>`;
+    } else if (!editable) {
+      actionsHtml = `<span class="kbb-note">${ICONS.check} BP 与胜方已锁定 · 只读</span>
+        <button class="btn sm ghost" type="button" data-draft-act="reset">重置本局</button>
+        <button class="btn sm ghost" type="button" data-draft-act="unlock">解锁本局 BP</button>
+        ${game.winner && !series.complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : ''}`;
+    } else if (peak) {
+      const blueCount = game.blue.picks.filter(Boolean).length;
+      const redCount = game.red.picks.filter(Boolean).length;
+      actionsHtml = `<div class="kbb-peak-switch" role="group" aria-label="选择盲选填写方">
+          <button type="button" class="peak-side-btn ${series.peakActiveSide === 'blue' ? 'is-active blue' : ''}" data-peak-side="blue"><span>蓝方</span><b>${blueCount}/5</b></button>
+          <button type="button" class="peak-side-btn ${series.peakActiveSide === 'red' ? 'is-active red' : ''}" data-peak-side="red"><span>红方</span><b>${redCount}/5</b></button>
+        </div>
+        <button class="icon-btn" type="button" data-draft-act="undo" title="撤销上一步" aria-label="撤销上一步" ${game.actions.length ? '' : 'disabled'}>${ICONS.undo}</button>
+        ${complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance || winnerTeam ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : `<button class="icon-btn" type="button" data-draft-act="reset" title="重置本局" aria-label="重置本局">${ICONS.trash}</button>`}`;
+    } else {
+      actionsHtml = `<button class="icon-btn" type="button" data-draft-act="undo" title="撤销上一步" aria-label="撤销上一步" ${game.step ? '' : 'disabled'}>${ICONS.undo}</button>
+        ${complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance || winnerTeam ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : `<button class="icon-btn" type="button" data-draft-act="reset" title="重置本局" aria-label="重置本局">${ICONS.trash}</button>`}`;
+    }
+
+    return `<div class="kpl-bp-wrap">
+      <section class="kpl-bp-bar ${peak ? 'is-peak' : ''} ${action ? 'is-' + action.type : 'is-done'} ${action ? 'turn-' + action.side : ''}">
+        <div class="kbb-scoreline">
+          <div class="kbb-mini kbb-mini-blue">${peak ? '<span class="kbb-noban">NO BAN</span>' : banMini('blue')}</div>
+          <div class="kbb-tname kbb-tname-blue">${blueLogo}
+            <span class="kbb-tname-text">${esc(teamDisplayName('blue'))}</span>
+          </div>
+          <div class="kbb-vs">
+            <b class="kbb-point blue">${blueScore}</b>
+            <span class="kbb-vsword">VS</span>
+            <b class="kbb-point red">${redScore}</b>
+          </div>
+          <div class="kbb-tname kbb-tname-red">${redLogo}
+            <span class="kbb-tname-text">${esc(teamDisplayName('red'))}</span>
+          </div>
+          <div class="kbb-mini kbb-mini-red">${peak ? '<span class="kbb-noban">NO BAN</span>' : banMini('red')}</div>
+        </div>
+        ${state.matchMode && !complete ? '<div class="kbb-timer-track"><i></i></div>' : ''}
+        <div class="kbb-body">
+          <div class="kbb-seats kbb-seats-blue">${renderPickSeats('blue')}</div>
+          <div class="kbb-center">
+            ${complete || !state.matchMode ? `<span class="kbb-motto" aria-label="敢逐云霄志">${[...'敢逐云霄志'].map((char) => `<i>${char}</i>`).join('')}</span>` : ''}
+            ${state.matchMode && !complete ? '<strong class="kbb-clock-num">—</strong>' : ''}
+            <div class="kbb-phase">
+              ${complete
+                ? '<span class="kbb-done-label">BP 完成</span>'
+                : `<span class="kbb-phase-word">${phaseWord}</span><span class="kbb-gmeta">G${game.no} / BO${series.bo}</span>`}
+            </div>
+          </div>
+          <div class="kbb-seats kbb-seats-red">${renderPickSeats('red')}</div>
+        </div>
+      </section>
+      <div class="kbb-actions">${actionsHtml}</div>
+    </div>`;
+  }
+
+  function renderMatchCenter() {
+    const series = getSeries();
+    const game = getViewGame();
+    const draft = getDraft();
+    const action = currentAction(draft);
+    const step = game.step;
+    const complete = gameIsComplete(game);
+    const winnerTeam = seriesWinner(series);
+    const canAdvance = Boolean(game.winner) && !winnerTeam;
+    const reviewing = isReviewingDraft();
+    const teams = gameTeams(series, game);
+    const score = seriesScore(series);
+    const blueScore = score[String(teams.blue)] || 0;
+    const redScore = score[String(teams.red)] || 0;
+    const clock = state.matchClock;
+    const remaining = clock ? Math.max(0, clock.deadline - Date.now()) : 0;
+    const seconds = clock ? Math.max(0, Math.ceil(remaining / 1000)) : 0;
+    const progress = clock ? Math.max(0, Math.min(100, (remaining / (clock.duration || MATCH_TURN_MS)) * 100)) : 0;
+    const urgent = Boolean(clock && remaining <= 5000);
+    const en = state.lang === 'en';
+    const peak = game.mode === 'peak';
+    const blueTeam = state.teamMap.get(String(teams.blue));
+    const redTeam = state.teamMap.get(String(teams.red));
+    const blueLogo = blueTeam ? teamImage(blueTeam, 'mc-logo') : '<span class="mc-logo-fallback">KPL</span>';
+    const redLogo = redTeam ? teamImage(redTeam, 'mc-logo') : '<span class="mc-logo-fallback">KPL</span>';
+    const nextLabel = winnerTeam
+      ? '系列赛结束'
+      : !game.winner
+        ? '请先选本局胜方'
+        : series.currentGame >= series.games.length
+          ? '完成系列赛'
+          : '进入下一局';
+    const phaseZh = peak ? '巅峰对决' : (action ? (action.type === 'ban' ? '禁用 BAN' : '选人 PICK') : 'BP 完成');
+    const phaseEn = peak ? 'PEAK SHOWDOWN' : (action ? `${action.side === 'blue' ? 'BLUE' : 'RED'} · ${action.type === 'ban' ? 'BAN' : 'PICK'}` : 'BP COMPLETE');
+    const turnSide = action ? (action.side === 'blue' ? 'is-blue' : 'is-red') : '';
+
+    const scoreHead = `<div class="mc-score">
+      <div class="mc-team mc-blue">
+        <span class="mc-logo">${blueLogo}</span>
+        <span class="mc-name">${esc(teamName(teams.blue))}</span>
+        <b class="mc-point">${blueScore}</b>
+      </div>
+      <div class="mc-crest"><span class="mc-crest-mark">KPL</span><span class="mc-vs">VS</span></div>
+      <div class="mc-team mc-red">
+        <b class="mc-point">${redScore}</b>
+        <span class="mc-name">${esc(teamName(teams.red))}</span>
+        <span class="mc-logo">${redLogo}</span>
+      </div>
+    </div>`;
+
+    const clockBlock = `<div class="mc-clock">
+      <div class="mc-clock-bar"><i style="width:${progress}%"></i></div>
+      <strong class="mc-clock-num">${clock ? seconds : '—'}</strong>
+      <div class="mc-clock-meta"><em>${en ? phaseEn : phaseZh}</em><small>G${game.no} / BO${series.bo}</small></div>
+    </div>`;
+
+    let body = '';
+    if (reviewing) {
+      body = `<div class="mc-state-note">${ICONS.check} 只读回看 · 不可修改英雄</div>
+        <div class="mc-controls">
+          <button class="btn sm ghost" type="button" data-review-current>返回当前 G${series.currentGame} ${ICONS.arrow}</button>
+        </div>`;
+    } else if (!canEditCurrentGame()) {
+      body = `<div class="mc-state-note">${ICONS.check} BP 与胜方已锁定 · 只读</div>
+        <div class="mc-controls">
+          <button class="btn sm ghost" type="button" data-draft-act="reset">重置本局</button>
+          <button class="btn sm ghost" type="button" data-draft-act="unlock">解锁本局 BP</button>
+          ${game.winner && !series.complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : ''}
+        </div>`;
+    } else if (peak) {
+      const blueCount = game.blue.picks.filter(Boolean).length;
+      const redCount = game.red.picks.filter(Boolean).length;
+      body = `<div class="mc-peak-switch" role="group" aria-label="选择盲选填写方">
+        <button type="button" class="peak-side-btn ${series.peakActiveSide === 'blue' ? 'is-active blue' : ''}" data-peak-side="blue"><span>蓝方</span><b>${blueCount}/5</b></button>
+        <button type="button" class="peak-side-btn ${series.peakActiveSide === 'red' ? 'is-active red' : ''}" data-peak-side="red"><span>红方</span><b>${redCount}/5</b></button>
+      </div>
+      <div class="mc-controls">
+        <button class="icon-btn" type="button" data-draft-act="undo" title="撤销上一步（Ctrl+Z）" aria-label="撤销上一步" ${game.actions.length ? '' : 'disabled'}>${ICONS.undo}</button>
+        ${complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance || winnerTeam ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : `<button class="icon-btn" type="button" data-draft-act="reset" title="重置本局" aria-label="重置本局">${ICONS.trash}</button>`}
+      </div>`;
+    } else {
+      const dots = DRAFT_STEPS.map((_, index) => {
+        let cls = '';
+        if (index < step) cls = 'done';
+        else if (index === step && action) cls = 'current';
+        return `<span class="phase-dot ${cls}"></span>`;
+      }).join('');
+      body = `<div class="mc-dots" aria-hidden="true">${dots}</div>
+        <div class="mc-controls">
+          <button class="icon-btn" type="button" data-draft-act="undo" title="撤销上一步（Ctrl+Z）" aria-label="撤销上一步" ${step ? '' : 'disabled'}>${ICONS.undo}</button>
+          ${complete ? `<button class="btn sm primary" type="button" data-draft-act="next" data-next-game ${canAdvance || winnerTeam ? '' : 'disabled'}>${nextLabel} ${ICONS.arrow}</button>` : `<button class="icon-btn" type="button" data-draft-act="reset" title="重置本局" aria-label="重置本局">${ICONS.trash}</button>`}
+        </div>`;
+    }
+
+    return `<section class="phase-panel match-center ${urgent ? 'is-urgent' : ''} ${peak ? 'is-peak' : ''} ${turnSide}">
+      ${scoreHead}
+      ${clockBlock}
+      ${body}
+    </section>`;
+  }
+
   function renderPhasePanel() {
     const series = getSeries();
     const game = getViewGame();
@@ -3161,6 +3788,8 @@
         : series.currentGame >= series.games.length
           ? '完成系列赛'
           : '进入下一局';
+
+    if (state.matchMode) return renderMatchCenter();
 
     if (reviewing) {
       return `<section class="phase-panel is-review" aria-label="历史 BP 回看">
@@ -3999,6 +4628,32 @@
     }).join('');
   }
 
+  function openPoolDrawer() {
+    const root = $('#poolDrawerRoot');
+    if (!root) return;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    document.body.classList.add('pool-drawer-open');
+    root.hidden = false;
+    window.requestAnimationFrame(() => root.classList.add('is-open'));
+    // Focus only after the fixed drawer starts opening, and never let focus
+    // scroll the broadcast canvas behind it.
+    window.setTimeout(() => {
+      $('#draftSearch')?.focus({ preventScroll: true });
+      window.scrollTo(scrollX, scrollY);
+    }, 80);
+  }
+
+  function closePoolDrawer() {
+    const root = $('#poolDrawerRoot');
+    if (!root || root.hidden) return;
+    root.classList.remove('is-open');
+    window.setTimeout(() => {
+      root.hidden = true;
+      document.body.classList.remove('pool-drawer-open');
+    }, 280);
+  }
+
   function renderDraftDynamic() {
     const draft = getDraft();
     const action = canEditCurrentGame() ? currentAction(draft) : null;
@@ -4006,9 +4661,27 @@
     const blue = $('#bluePanel');
     const red = $('#redPanel');
     const phase = $('#phasePanel');
-    if (blue) blue.innerHTML = renderSidePanel('blue');
-    if (red) red.innerHTML = renderSidePanel('red');
-    if (phase) phase.innerHTML = renderPhasePanel();
+    if (state.matchMode) {
+      const stageBlue = $('#stageBlue');
+      const stageRed = $('#stageRed');
+      const avatarBar = $('#stageAvatarBar');
+      const current = $('#stageCurrent');
+      const complete = gameIsComplete(getViewGame());
+      const stageTop = document.querySelector('.stage-top');
+      stageTop?.classList.toggle('is-complete', complete);
+      if (complete) stageTop?.style.removeProperty('--stage-poster-height');
+      if (stageBlue) stageBlue.innerHTML = renderStageSide('blue');
+      if (stageRed) stageRed.innerHTML = renderStageSide('red');
+      if (avatarBar) {
+        avatarBar.innerHTML = renderStageAvatarBar();
+        avatarBar.classList.toggle('is-complete', complete);
+      }
+      if (current) current.innerHTML = renderStageCurrent();
+    } else {
+      if (blue) blue.innerHTML = '';
+      if (red) red.innerHTML = '';
+    }
+    if (phase) phase.innerHTML = renderMatchScoreboard();
     renderSeriesBar();
     renderDraftHeader();
     renderCoachPanel();
@@ -4025,9 +4698,18 @@
       : '';
   }
 
+  function matchTurnMs(action, game) {
+    if (!action) return MATCH_TURN_MS;
+    // Standard BP has 10 picks, Peak Showdown has 10 blind picks. The final
+    // two picks of either draft receive 45 seconds.
+    const picksMade = (game.actions || []).filter((entry) => entry.type === 'pick').length;
+    return action.type === 'pick' && picksMade >= 8 ? 45000 : MATCH_TURN_MS;
+  }
+
   function clearMatchClock() {
     if (state.matchClock?.interval) window.clearInterval(state.matchClock.interval);
     state.matchClock = null;
+    updateMatchClockView();
     renderMatchHud();
   }
 
@@ -4053,7 +4735,7 @@
   }
 
   function runMatchTimeout() {
-    if (!state.matchMode || state.matchAutoBusy) return;
+    if (!state.matchMode || state.matchPaused || state.matchAutoBusy) return;
     const action = canEditCurrentGame() ? currentAction(getDraft()) : null;
     if (!action) {
       clearMatchClock();
@@ -4079,51 +4761,30 @@
       hud.innerHTML = '';
       return;
     }
-    const series = getSeries();
     const game = getGame();
-    const teams = gameTeams(series, game);
-    const score = seriesScore(series);
-    const blueScore = score[String(teams.blue)] || 0;
-    const redScore = score[String(teams.red)] || 0;
-    const action = canEditCurrentGame() ? currentAction(getDraft()) : null;
-    const clock = state.matchClock;
-    const remaining = clock ? Math.max(0, clock.deadline - Date.now()) : 0;
-    const seconds = clock ? Math.max(0, Math.ceil(remaining / 1000)) : 0;
-    const progress = clock ? Math.max(0, Math.min(100, (remaining / MATCH_TURN_MS) * 100)) : 0;
-    const urgent = Boolean(clock && remaining <= 5000);
-    const phaseLabelText = game.mode === 'peak' ? 'PEAK SHOWDOWN' : 'GLOBAL BP';
     const en = state.lang === 'en';
-    const actionText = action
-      ? `${action.side === 'blue' ? 'BLUE' : 'RED'} · ${action.type === 'ban' ? 'BAN' : 'PICK'}`
-      : 'BP COMPLETE';
-    const soundLabel = en ? (state.matchSound ? 'Sound ON' : 'Sound OFF') : (state.matchSound ? '音效 开' : '音效 关');
+    const soundLabel = en ? (musicEnabled() ? 'Music ON' : 'Music OFF') : (musicEnabled() ? '音乐 开' : '音乐 关');
+    const pauseLabel = en ? (state.matchPaused ? 'Resume' : 'Pause') : (state.matchPaused ? '继续' : '暂停');
+    const swapLabel = game.swapSides ? '换回原边' : '本局换边';
+    const swapDisabled = !canEditCurrentGame() || game.actions.length > 0 || gameIsComplete(game);
+    const winnerDisabled = !gameIsComplete(game) || isReviewingDraft();
+    const winnerLabel = game.winner ? `已定 · ${teamName(game.winner)}` : '确定胜负方';
+    const reviewing = isReviewingDraft();
+    const historyLabel = reviewing ? `返回当前 G${game.no}` : '回看小局';
+    const historyDisabled = !reviewing && (!gameIsComplete(game) || game.no <= 1);
     const exitLabel = en ? 'Exit match mode' : '退出比赛模式';
-    const autoLabel = en ? 'Auto-picks when the timer ends' : '倒计时结束自动选择';
-    const completeLabel = en ? 'Draft complete' : '本局 BP 已结束';
     hud.hidden = false;
-    hud.className = `match-hud ${urgent ? 'is-urgent' : ''} ${game.mode === 'peak' ? 'is-peak' : ''}`;
-    hud.innerHTML = `<div class="match-hud-bar">
-      <div class="match-hud-brand"><span class="match-live-dot"></span> KPL MATCH MODE <b>${phaseLabelText}</b></div>
-      <div class="match-hud-stage">G${game.no} / BO${series.bo} · ${blueScore}:${redScore}</div>
-      <div class="match-hud-tools">
+    hud.className = `match-hud kpl-hud kpl-hud-bar ${game.mode === 'peak' ? 'is-peak' : ''}`;
+    hud.innerHTML = `<div class="kpl-hud-top">
+      <div class="kpl-hud-tools">
         <button type="button" data-match-sound>${soundLabel}</button>
         <button type="button" data-match-music>${en ? 'Music' : '音乐'}</button>
-        <button type="button" data-match-reset>${en ? 'Reset match' : '重置比赛'}</button>
+        <button type="button" data-match-pause class="${state.matchPaused ? 'is-paused' : ''}">${pauseLabel}</button>
+        <button type="button" data-match-swap ${swapDisabled ? 'disabled' : ''}>${swapLabel}</button>
+        <button type="button" data-match-winner class="${game.winner ? 'is-done' : ''}" ${winnerDisabled ? 'disabled' : ''} title="${winnerDisabled ? 'BP 完成后可确定胜负方' : '确定本局胜负方'}">${winnerLabel}</button>
+        <button type="button" data-match-history ${historyDisabled ? 'disabled' : ''} title="${historyDisabled ? '当前小局 BP 完成后可回看前面小局' : '回看前面小局 BP'}">${historyLabel}</button>
+        <button type="button" data-match-reset>${en ? 'Reset' : '重置'}</button>
         <button type="button" data-match-exit>${exitLabel}</button>
-      </div>
-    </div>
-    <div class="match-hud-main">
-      <div class="match-hud-team blue">
-        <span>${esc(teamName(teams.blue))}</span>
-        <b>${esc(String(blueScore))}</b>
-      </div>
-      <div class="match-hud-clock" style="--match-progress:${progress}%">
-        <div class="match-clock-ring"><strong>${clock ? seconds : '—'}</strong><small>SEC</small></div>
-        <div class="match-clock-copy"><em>${actionText}</em><small>${clock ? autoLabel : completeLabel}</small></div>
-      </div>
-      <div class="match-hud-team red">
-        <b>${esc(String(redScore))}</b>
-        <span>${esc(teamName(teams.red))}</span>
       </div>
     </div>`;
     applyLanguage(hud);
@@ -4151,8 +4812,30 @@
     state.matchAudio = null;
   }
 
+  function musicEnabled() {
+    return state.matchMode ? state.matchSound : state.normalSound;
+  }
+
+  function musicLevel() {
+    return Math.max(0, Math.min(100, Number(state.musicVolume) || 0)) / 100;
+  }
+
+  function sfxLevel() {
+    return Math.max(0, Math.min(100, Number(state.sfxVolume) || 0)) / 100;
+  }
+
+  function applyMusicVolume() {
+    const audio = state.matchAudio;
+    if (!audio) return;
+    if (audio.file) audio.file.volume = musicLevel();
+    if (audio.master) {
+      // The generated track used 0.065 as its original reference level at 45%.
+      audio.master.gain.value = Math.min(0.3, 0.065 * (musicLevel() / 0.45));
+    }
+  }
+
   function startMatchAudio(peak) {
-    if (!state.matchMode || !state.matchSound) return;
+    if (!musicEnabled()) return;
     if (state.matchAudio?.peak === peak) return;
     stopMatchAudio();
     const customUrl = state.matchMusicUrls[peak ? 'peak' : 'global'];
@@ -4161,7 +4844,7 @@
       try {
         const file = new Audio(audioUrl);
         file.loop = true;
-        file.volume = 0.45;
+        file.volume = musicLevel();
         file.play().catch(() => {});
         state.matchAudio = { file, peak, oscillators: [], ctx: null, interval: null };
         return;
@@ -4215,11 +4898,172 @@
     }
   }
 
+  function openTeamPairModal() {
+    const series = getSeries();
+    const game = getGame();
+    if (isReviewingDraft()) {
+      toast('回看模式不能更换战队，请先返回当前局', 'info');
+      return;
+    }
+    if (series.complete) {
+      toast('系列赛已结束，不能更换战队', 'info');
+      return;
+    }
+    const teams = gameTeams(series, game);
+    const blueSelected = gameTeamId(series, game, 'blue');
+    const redSelected = gameTeamId(series, game, 'red');
+    showModal(`<div class="modal-body team-pair-modal">
+      <div class="import-head"><div><div class="eyebrow">MATCHUP · BO${series.bo}</div><h2>更改双方队伍</h2><p>同时选择蓝方和红方战队。若本局 BP 已开始，保存后会重置当前系列赛。</p></div></div>
+      <div class="team-pair-grid">
+        <label class="team-pair-side is-blue"><span>蓝方</span><select id="teamPairBlue" aria-label="选择蓝方战队">${teamOptions(blueSelected, series.season)}</select></label>
+        <button type="button" class="team-pair-swap" data-team-pair-swap title="交换双方" aria-label="交换双方">${ICONS.swap}</button>
+        <label class="team-pair-side is-red"><span>红方</span><select id="teamPairRed" aria-label="选择红方战队">${teamOptions(redSelected, series.season)}</select></label>
+      </div>
+      <div class="team-pair-note">仅更换 KPL 战队；自定义队名仍可在比赛模式战队卡中单独设置。</div>
+      <div class="update-actions">
+        <button class="btn ghost sm" type="button" data-modal-close>取消</button>
+        <button class="btn primary sm" type="button" data-team-pair-save>保存队伍</button>
+      </div>
+    </div>`, '更改双方队伍');
+    const blueSelect = $('#teamPairBlue');
+    const redSelect = $('#teamPairRed');
+    $('[data-team-pair-swap]')?.addEventListener('click', () => {
+      if (!blueSelect || !redSelect) return;
+      const blueValue = blueSelect.value;
+      blueSelect.value = redSelect.value;
+      redSelect.value = blueValue;
+    });
+    $('[data-team-pair-save]')?.addEventListener('click', () => {
+      const blueId = String(blueSelect?.value || '');
+      const redId = String(redSelect?.value || '');
+      if (!blueId || !redId) return;
+      if (blueId === redId && blueId !== ALL) {
+        toast('蓝方和红方不能是同一支战队');
+        return;
+      }
+      const current = gameTeams(series, game);
+      if (String(current.blue) === blueId && String(current.red) === redId) {
+        closeModal();
+        return;
+      }
+      if (seriesHasActions(series) && !window.confirm('更换战队会重置当前 BO 系列赛的全部 BP 记录，继续吗？')) return;
+      if (seriesHasActions(series)) {
+        state.drafts[series.season] = createSeries(series.season, series.bo, { blue: blueId, red: redId });
+      } else {
+        const swap = Boolean(game.swapSides);
+        series.blueTeam = swap ? redId : blueId;
+        series.redTeam = swap ? blueId : redId;
+        series.blueCustom = false;
+        series.redCustom = false;
+      }
+      state.reviewGameNo = null;
+      state.lastAction = null;
+      saveDrafts();
+      renderDraftDynamic();
+      closeModal();
+      toast(`双方队伍已更新：${teamName(blueId)} vs ${teamName(redId)}`, 'success');
+    });
+  }
+
+  function openMatchHistoryModal() {
+    const series = getSeries();
+    const current = getGame();
+    if (!gameIsComplete(current)) {
+      toast('当前小局 BP 完成后才能回看前面小局', 'info');
+      return;
+    }
+    const games = series.games.filter((game) => game.no < current.no && gameIsComplete(game));
+    if (!games.length) {
+      toast('前面还没有完成 BP 的小局');
+      return;
+    }
+    showModal(`<div class="modal-body match-history-modal">
+      <div class="import-head"><div><div class="eyebrow">MATCH HISTORY · BO${series.bo}</div><h2>回看前面小局 BP</h2><p>进入历史小局后为只读模式，不会修改当前 BP。</p></div></div>
+      <div class="match-history-list">
+        ${games.map((game) => {
+          const teams = gameTeams(series, game);
+          const winner = game.winner ? teamName(game.winner) : '未选择胜方';
+          return `<button type="button" class="match-history-item" data-match-review-game="${game.no}">
+            <span class="match-history-no">G${game.no}</span>
+            <span class="match-history-teams">${esc(teamName(teams.blue))} <i>VS</i> ${esc(teamName(teams.red))}</span>
+            <span class="match-history-winner">${esc(winner)}</span>
+            <span class="match-history-action">查看 ${ICONS.arrow}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="update-actions"><button class="btn ghost sm" type="button" data-modal-close>关闭</button></div>
+    </div>`, '回看前面小局 BP');
+    $$('[data-match-review-game]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const no = Number(button.dataset.matchReviewGame);
+        if (!Number.isInteger(no) || no < 1 || no >= current.no) return;
+        state.reviewGameNo = no;
+        closeModal();
+        renderDraftDynamic();
+      });
+    });
+  }
+
+  function openMatchWinnerModal() {
+    const series = getSeries();
+    const game = getGame();
+    if (!gameIsComplete(game)) {
+      toast('请先完成本局 BP，再确定胜负方');
+      return;
+    }
+    if (isReviewingDraft()) {
+      toast('回看模式不能修改胜负方，请先返回当前局', 'info');
+      return;
+    }
+    const teams = gameTeams(series, game);
+    const blueTeam = state.teamMap.get(String(teams.blue));
+    const redTeam = state.teamMap.get(String(teams.red));
+    const blueLogo = blueTeam ? teamImage(blueTeam, 'match-winner-logo') : '<span class="kbb-logo-fallback">KPL</span>';
+    const redLogo = redTeam ? teamImage(redTeam, 'match-winner-logo') : '<span class="kbb-logo-fallback">KPL</span>';
+    const blueName = teamDisplayName('blue');
+    const redName = teamDisplayName('red');
+    const selectedBlue = String(game.winner || '') === String(teams.blue);
+    const selectedRed = String(game.winner || '') === String(teams.red);
+    showModal(`<div class="modal-body match-winner-modal">
+      <div class="import-head"><div><div class="eyebrow">MATCH RESULT · G${game.no}</div><h2>确定本局胜负方</h2><p>选择本局获胜战队。确认后比分与系列赛结果会自动更新。</p></div></div>
+      <div class="match-winner-choices">
+        <button type="button" class="match-winner-choice is-blue ${selectedBlue ? 'is-selected' : ''}" data-match-winner-side="blue">
+          ${blueLogo}<span>蓝方</span><b>${esc(blueName)}</b>${selectedBlue ? `<small>${ICONS.check} 当前胜方</small>` : ''}
+        </button>
+        <button type="button" class="match-winner-choice is-red ${selectedRed ? 'is-selected' : ''}" data-match-winner-side="red">
+          ${redLogo}<span>红方</span><b>${esc(redName)}</b>${selectedRed ? `<small>${ICONS.check} 当前胜方</small>` : ''}
+        </button>
+      </div>
+      <div class="update-actions"><button class="btn ghost sm" type="button" data-modal-close>取消</button></div>
+    </div>`, '确定本局胜负方');
+    $$('[data-match-winner-side]').forEach((button) => {
+      button.addEventListener('click', () => {
+        setGameWinner(button.dataset.matchWinnerSide);
+        closeModal();
+      });
+    });
+  }
+
   function openMatchMusicModal() {
     const en = state.lang === 'en';
     const fileName = (key, fallback) => state.matchMusicNames[key] || fallback;
+    const on = musicEnabled();
+    const switchLabel = on ? (en ? 'Music ON' : '音乐已开启') : (en ? 'Music OFF' : '音乐已关闭');
     showModal(`<div class="modal-body match-music-modal">
-      <div class="import-head"><div><div class="eyebrow">MATCH AUDIO</div><h2>${en ? 'Match Music' : '比赛音乐'}</h2><p>${en ? 'Choose legally obtained local audio files. The app does not bundle official KPL recordings.' : '请选择你已合法获得的本地音频文件；软件不内置 KPL 官方版权录音。'}</p></div></div>
+      <div class="import-head"><div><div class="eyebrow">AUDIO SETTINGS</div><h2>${en ? 'Music & Sound Effects' : '音乐与音效设置'}</h2><p>${en ? 'Music and sound-effect levels are shared by Normal and Match modes.' : '音乐与音效音量对普通模式和比赛模式同时生效。'}</p></div>
+      <button type="button" class="match-music-switch ${on ? 'is-on' : ''}" data-match-music-toggle>${switchLabel}</button></div>
+      <div class="audio-volume-settings">
+        <label class="audio-volume-row">
+          <span class="audio-volume-label"><b>${en ? 'Music volume' : '音乐音量'}</b><small>${en ? 'Background match music' : '背景比赛音乐'}</small></span>
+          <span class="audio-volume-value" data-volume-output="music">${state.musicVolume}%</span>
+          <input type="range" min="0" max="100" step="1" value="${state.musicVolume}" data-volume-kind="music" aria-label="${en ? 'Music volume' : '音乐音量'}">
+        </label>
+        <label class="audio-volume-row">
+          <span class="audio-volume-label"><b>${en ? 'Sound-effect volume' : '音效音量'}</b><small>${en ? 'Hero entrance voices and effects' : '英雄入场语音与音效'}</small></span>
+          <span class="audio-volume-value" data-volume-output="sfx">${state.sfxVolume}%</span>
+          <input type="range" min="0" max="100" step="1" value="${state.sfxVolume}" data-volume-kind="sfx" aria-label="${en ? 'Sound-effect volume' : '音效音量'}">
+        </label>
+      </div>
       <div class="match-music-row">
         <div><b>${en ? 'Global BP' : '全局 BP'}</b><small>${esc(fileName('global', en ? 'Built-in match audio' : '内置比赛音频'))}</small></div>
         <label class="btn ghost sm">${en ? 'Choose file' : '选择音频'}<input type="file" accept="audio/*" data-match-music-key="global" hidden /></label>
@@ -4228,9 +5072,33 @@
         <div><b>${en ? 'Peak Showdown' : '巅峰对决'}</b><small>${esc(fileName('peak', en ? 'Built-in match audio' : '内置比赛音频'))}</small></div>
         <label class="btn ghost sm">${en ? 'Choose file' : '选择音频'}<input type="file" accept="audio/*" data-match-music-key="peak" hidden /></label>
       </div>
-      <div class="match-music-note">${en ? 'The built-in audio comes from the supplied match videos. You can replace either track with a local audio file.' : '内置音频来自你提供的比赛视频；可以分别为全局 BP 和巅峰对决选择本地音频替换。'}</div>
+      <div class="match-music-note">${en ? 'Built-in audio comes from the supplied match videos. You can replace either track with a local audio file.' : '内置音频来自你提供的比赛视频；可以分别为全局 BP 和巅峰对决选择本地音频替换。'}</div>
       <div class="update-actions"><button class="btn ghost sm" type="button" data-match-music-clear>${en ? 'Clear custom music' : '清除自定义音乐'}</button><button class="btn primary sm" type="button" data-modal-close>${en ? 'Close' : '关闭'}</button></div>
-    </div>`, en ? 'Match Music' : '比赛音乐');
+    </div>`, en ? 'Match Music' : '内置音乐');
+    $('[data-match-music-toggle]')?.addEventListener('click', () => {
+      if (state.matchMode) state.matchSound = !state.matchSound;
+      else state.normalSound = !state.normalSound;
+      persistPrefs();
+      if (musicEnabled()) startMatchAudio(getGame().mode === 'peak');
+      else stopMatchAudio();
+      openMatchMusicModal();
+    });
+    $$('[data-volume-kind]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const kind = input.dataset.volumeKind;
+        const value = Math.max(0, Math.min(100, Math.round(Number(input.value) || 0)));
+        if (kind === 'music') {
+          state.musicVolume = value;
+          applyMusicVolume();
+        } else if (kind === 'sfx') {
+          state.sfxVolume = value;
+          if (state.entranceVoice) state.entranceVoice.volume = sfxLevel();
+        }
+        const output = $(`[data-volume-output="${kind}"]`);
+        if (output) output.textContent = `${value}%`;
+        persistPrefs();
+      });
+    });
     $$('[data-match-music-key]').forEach((input) => {
       input.addEventListener('change', () => {
         const file = input.files?.[0];
@@ -4257,41 +5125,102 @@
     });
   }
 
+  function updateMatchClockView() {
+    const barRoot = document.querySelector('.kpl-bp-bar');
+    if (!barRoot) return;
+    const num = barRoot.querySelector('.kbb-clock-num');
+    const bar = barRoot.querySelector('.kbb-timer-track i');
+    const clock = state.matchClock;
+    if (!clock) {
+      if (num) num.textContent = '—';
+      if (bar) bar.style.width = '0%';
+      barRoot.classList.remove('is-urgent');
+      return;
+    }
+    const remaining = state.matchPaused && Number.isFinite(clock.remaining)
+      ? Math.max(0, clock.remaining)
+      : Math.max(0, clock.deadline - Date.now());
+    const seconds = Math.max(0, Math.ceil(remaining / 1000));
+    const progress = Math.max(0, Math.min(100, (remaining / (clock.duration || MATCH_TURN_MS)) * 100));
+    if (num) num.textContent = seconds;
+    if (bar) bar.style.width = progress + '%';
+    barRoot.classList.toggle('is-urgent', remaining <= 5000);
+  }
+
+  function armMatchClock(clock) {
+    if (clock.interval) window.clearInterval(clock.interval);
+    clock.interval = window.setInterval(() => {
+      if (!state.matchMode) {
+        clearMatchClock();
+        return;
+      }
+      if (state.matchPaused) return;
+      if (Date.now() >= state.matchClock.deadline) {
+        runMatchTimeout();
+      } else {
+        updateMatchClockView();
+      }
+    }, 200);
+  }
+
   function syncMatchClock(action) {
     if (!state.matchMode || state.view !== 'draft' || !action) {
       clearMatchClock();
+      return;
+    }
+    if (state.matchPaused) {
+      updateMatchClockView();
       return;
     }
     const series = getSeries();
     const game = getGame();
     const key = matchActionKey(action, series, game);
     if (state.matchClock?.key === key && state.matchClock.deadline > Date.now()) {
-      renderMatchHud();
+      updateMatchClockView();
       return;
     }
     if (state.matchClock?.interval) window.clearInterval(state.matchClock.interval);
+    const duration = matchTurnMs(action, game);
     state.matchClock = {
       key,
-      deadline: Date.now() + MATCH_TURN_MS,
-      interval: window.setInterval(() => {
-        if (!state.matchMode) {
-          clearMatchClock();
-          return;
-        }
-        if (Date.now() >= state.matchClock.deadline) {
-          runMatchTimeout();
-        } else {
-          renderMatchHud();
-        }
-      }, 200)
+      duration,
+      deadline: Date.now() + duration
     };
+    armMatchClock(state.matchClock);
+    updateMatchClockView();
+  }
+
+  function toggleMatchPause() {
+    if (!state.matchMode) return;
+    if (!state.matchPaused) {
+      state.matchPaused = true;
+      const clock = state.matchClock;
+      if (clock) {
+        clock.remaining = Math.max(0, clock.deadline - Date.now());
+        if (clock.interval) window.clearInterval(clock.interval);
+        clock.interval = null;
+      }
+      // Pause only voice / effects. Background music keeps playing.
+      try { state.entranceVoice?.pause(); } catch (_) {}
+    } else {
+      state.matchPaused = false;
+      const clock = state.matchClock;
+      if (clock && Number.isFinite(clock.remaining)) {
+        clock.deadline = Date.now() + clock.remaining;
+        clock.remaining = null;
+        armMatchClock(clock);
+      }
+      try {
+        if (state.entranceVoice && !state.entranceVoice.ended) state.entranceVoice.play().catch(() => {});
+      } catch (_) {}
+    }
+    document.body.classList.toggle('match-paused', state.matchPaused);
     renderMatchHud();
+    updateMatchClockView();
   }
 
   function syncMatchMode() {
     document.body.classList.toggle('match-mode', state.matchMode);
-    const backdrop = $('#matchBackdrop');
-    if (backdrop) backdrop.hidden = !state.matchMode;
     const activeAction = state.matchMode && state.view === 'draft' && canEditCurrentGame()
       ? currentAction(getDraft())
       : null;
@@ -4309,7 +5238,8 @@
     }
     if (!state.matchMode) {
       clearMatchClock();
-      stopMatchAudio();
+      if (state.normalSound) startMatchAudio(getGame().mode === 'peak');
+      else stopMatchAudio();
       renderMatchHud();
       return;
     }
@@ -4329,21 +5259,72 @@
 
   function setMatchMode(enabled) {
     state.matchMode = Boolean(enabled);
+    state.matchPaused = false;
+    document.body.classList.remove('match-paused');
+    // Match mode only exists inside the draft room. Entering it from heroes,
+    // pairs, teams or data-source pages must switch to the draft workspace.
+    if (state.matchMode && state.view !== 'draft') {
+      state.view = 'draft';
+      state.reviewGameNo = null;
+      try {
+        history.replaceState(null, '', '#draft');
+      } catch (_) {
+        window.location.hash = 'draft';
+      }
+    }
     persistPrefs();
     if (!state.matchMode) {
+      document.querySelector('.match-intro')?.remove();
       clearMatchClock();
-      stopMatchAudio();
+      if (state.normalSound) startMatchAudio(getGame().mode === 'peak');
+      else stopMatchAudio();
     } else {
       startMatchAudio(getGame().mode === 'peak');
     }
-    renderDraftDynamic();
+    // Rebuild the whole skeleton so the match-only arena / drawer replaces the
+    // normal-mode layout (and vice versa), then re-render dynamic content.
+    render();
   }
 
   function choosePickSlot(sideData) {
     return sideData.picks.findIndex((item) => item === null);
   }
 
+  // Play the trimmed entrance voice; briefly duck the looping BGM.
+  function playEntranceVoice(hero) {
+    if (sfxLevel() <= 0) return;
+    const url = assetUrl(`assets/entrance/${hero.id}.m4a`);
+    const bgm = state.matchAudio?.file;
+    let restored = false;
+    const restore = () => {
+      if (restored) return;
+      restored = true;
+      if (bgm) bgm.volume = musicLevel();
+    };
+    // Duck music while an entrance voice plays, but never override the user's
+    // chosen music level after the voice finishes.
+    if (bgm) bgm.volume = musicLevel() * 0.27;
+    try {
+      if (state.entranceVoice) {
+        state.entranceVoice.pause();
+        state.entranceVoice.currentTime = 0;
+      }
+      const voice = new Audio(url);
+      voice.volume = sfxLevel();
+      voice.addEventListener('ended', restore);
+      voice.addEventListener('error', restore);
+      voice.play().catch(restore);
+      state.entranceVoice = voice;
+    } catch (_) {
+      restore();
+    }
+  }
+
   function pickHero(heroId) {
+    if (state.matchMode && state.matchPaused) {
+      toast('比赛已暂停，请先点击“继续”', 'info');
+      return;
+    }
     if (!canEditCurrentGame()) {
       toast('当前 BP 已锁定或正在回看，不能修改英雄', 'info');
       return;
@@ -4411,10 +5392,15 @@
         series.peakActiveSide = other;
       }
     }
-    state.lastAction = { heroId: hero.id, ts: Date.now() };
+    state.lastAction = { heroId: hero.id, ts: Date.now(), side: action.side, slot };
     saveDrafts();
     renderDraftDynamic();
     announce(`${action.side === 'blue' ? '蓝方' : '红方'}${action.type === 'ban' ? '禁用' : '选择'}${hero.name}`);
+    if (action.type === 'pick') {
+      if (state.matchMode) closePoolDrawer();
+      // The burn effect renders inside the top poster card (is-just), no overlay.
+      playEntranceVoice(hero);
+    }
     if (gameIsComplete(game)) {
       toast(game.mode === 'peak' ? '巅峰对决盲选完成' : '本局 BP 完成，可进入下一局', 'success');
     }

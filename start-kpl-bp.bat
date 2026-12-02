@@ -59,7 +59,7 @@ echo Starting KPL BP Studio...
 echo URL: http://127.0.0.1:5170
 echo Close this window to stop the local server.
 echo.
-"%PYTHON_EXE%" %PYTHON_ARGS% server.py --open
+"%PYTHON_EXE%" %PYTHON_ARGS% server.py --desktop
 
 if errorlevel 1 (
   echo.

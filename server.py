@@ -558,7 +558,7 @@ def auto_sync_loop(stop_event: threading.Event) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "KPLBPStudio/1.3.3"
+    server_version = "KPLBPStudio/1.4.4"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Keep the console clean; only log API errors and non-static failures.
@@ -626,8 +626,9 @@ class Handler(BaseHTTPRequestHandler):
         content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if target.suffix.lower() in {".js", ".css", ".html", ".json", ".svg"}:
             content_type += "; charset=utf-8"
-        cache = target.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp", ".ico", ".woff2"}
-        self._send_bytes(body, content_type, cache=cache)
+        # This is a local app whose assets are replaced on every upgrade. Never
+        # let WebView2 serve a previous release's images from disk cache.
+        self._send_bytes(body, content_type, cache=False)
 
     def do_GET(self) -> None:  # noqa: N802
         path = urllib.parse.urlparse(self.path).path
@@ -662,7 +663,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "app": "KPL-BP-Studio",
-                    "version": "1.3.3",
+                    "version": "1.4.4",
                     "autoSyncSeconds": AUTO_SYNC_SECONDS,
                     "dataDir": str(DATA_DIR),
                     "source": "腾讯王者荣耀官方赛事中台（与王者营地赛事数据同源）",
@@ -739,11 +740,46 @@ class Handler(BaseHTTPRequestHandler):
         self._send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
 
+def open_browser_url(url: str) -> None:
+    """Open the local UI with Windows-native fallbacks.
+
+    webbrowser.open() can silently return False when the shell has no default
+    browser association (common when running an executable from a chat app's
+    download cache). Try the native URL handler first, then the Windows shell.
+    """
+    print(f"  正在打开浏览器：{url}", flush=True)
+    if sys.platform == "win32":
+        try:
+            os.startfile(url)  # type: ignore[attr-defined]
+            return
+        except OSError:
+            pass
+    try:
+        if webbrowser.open(url, new=2, autoraise=True):
+            return
+    except Exception:
+        pass
+    try:
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen(
+            ["cmd", "/c", "start", "", url],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=flags,
+        )
+        return
+    except OSError:
+        pass
+    print("  浏览器未能自动打开，请手动复制上方地址到浏览器。", flush=True)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="KPL BP Studio local server")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--open", action="store_true", help="open browser on startup")
+    parser.add_argument("--open", action="store_true", help="open the default browser on startup")
+    parser.add_argument("--browser", action="store_true", help="force the external browser mode")
+    parser.add_argument("--desktop", action="store_true", help="open the native WebView2 desktop window")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -764,15 +800,65 @@ def main() -> int:
         return 1
 
     url = f"http://{args.host}:{args.port}"
+    try:
+        version = (BUNDLE_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        version = str(int(time.time()))
+    desktop_url = f"{url}/?v={urllib.parse.quote(version)}"
     print("=" * 64)
     print("  KPL BP Studio  |  王者荣耀 KPL BP 决策工作台")
     print(f"  {url}")
     print(f"  数据目录: {DATA_DIR}")
     print(f"  自动同步: 每 {AUTO_SYNC_SECONDS} 秒（增量）")
+    print("  浏览器未自动打开时，请手动访问上方地址")
     print("  按 Ctrl+C 停止")
     print("=" * 64)
-    if args.open:
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    if args.desktop:
+        try:
+            import webview  # type: ignore
+        except Exception as exc:
+            print(f"  桌面模式不可用（{exc}），回退到浏览器模式", flush=True)
+        else:
+            server_thread = threading.Thread(
+                target=httpd.serve_forever,
+                name="kpl-http-server",
+                daemon=True,
+            )
+            server_thread.start()
+            try:
+                webview.create_window(
+                    "KPL BP Studio · 王者荣耀 KPL BP 决策工作台",
+                    desktop_url,
+                    width=1600,
+                    height=1000,
+                    min_size=(1100, 680),
+                    maximized=True,
+                    resizable=True,
+                    background_color="#0b1018",
+                    text_select=True,
+                    zoomable=True,
+                )
+                webview.start(
+                    debug=False,
+                    private_mode=False,
+                    storage_path=str(DATA_DIR / "webview"),
+                    icon=str(BUNDLE_ROOT / "kpl-bp.ico"),
+                )
+            except Exception as exc:
+                print(f"  WebView2 窗口启动失败（{exc}），回退到浏览器模式", flush=True)
+                open_browser_url(url)
+                try:
+                    server_thread.join()
+                except KeyboardInterrupt:
+                    pass
+            finally:
+                stop_event.set()
+                httpd.shutdown()
+                httpd.server_close()
+            print("\n桌面窗口已关闭，服务已停止。")
+            return 0
+    if args.open or args.browser:
+        threading.Timer(1.0, lambda: open_browser_url(url)).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

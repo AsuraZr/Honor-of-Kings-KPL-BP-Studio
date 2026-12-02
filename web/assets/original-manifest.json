@@ -1,0 +1,1071 @@
+{
+  "source": "荣耀萤火素材库",
+  "voiceRule": "原皮大厅语音1（含素材库旧称：大厅喊话1/大厅出现1/大厅展示1）",
+  "heroes": [
+    {
+      "heroId": 105,
+      "halfTitle": "廉颇_正义爆轰_半身像",
+      "posterTitle": "廉颇_经典_海报",
+      "voiceTitle": "廉颇_正义爆轰_大厅语音2（最后2秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 106,
+      "halfTitle": "小乔_恋之微风_半身像",
+      "posterTitle": "小乔_经典_海报",
+      "voiceTitle": "小乔_恋之微风_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 107,
+      "halfTitle": "赵云_苍天翔龙_半身像",
+      "posterTitle": "赵云_经典_海报",
+      "voiceTitle": "赵云_苍天翔龙_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 108,
+      "halfTitle": "墨子_和平守望_半身像",
+      "posterTitle": "墨子_经典_海报",
+      "voiceTitle": "墨子_和平守望_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 109,
+      "halfTitle": "妲己_魅力之狐_半身像",
+      "posterTitle": "妲己_经典_海报",
+      "voiceTitle": "妲己_魅力之狐_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 110,
+      "halfTitle": "嬴政_王者独尊_半身像",
+      "posterTitle": "嬴政_经典_海报",
+      "voiceTitle": "嬴政_王者独尊_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 111,
+      "halfTitle": "孙尚香_千金重弩_半身像",
+      "posterTitle": "孙尚香_经典_海报",
+      "voiceTitle": "孙尚香_千金重弩_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 112,
+      "halfTitle": "鲁班七号_机关造物_半身像",
+      "posterTitle": "鲁班七号_经典_海报",
+      "voiceTitle": "鲁班七号_机关造物_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 113,
+      "halfTitle": "庄周_逍遥幻梦_半身像",
+      "posterTitle": "庄周_经典_海报",
+      "voiceTitle": "庄周_逍遥幻梦_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 114,
+      "halfTitle": "刘禅_暴走机关_半身像",
+      "posterTitle": "刘禅_经典_海报",
+      "voiceTitle": "刘禅_暴走机关_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 115,
+      "halfTitle": "高渐离_叛逆吟游_半身像",
+      "posterTitle": "高渐离_经典_海报",
+      "voiceTitle": "高渐离_叛逆吟游_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 116,
+      "halfTitle": "阿轲_信念之刃_半身像",
+      "posterTitle": "阿轲_经典_海报",
+      "voiceTitle": "阿轲_信念之刃_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 117,
+      "halfTitle": "钟无艳_野蛮之锤_半身像",
+      "posterTitle": "钟无艳_经典_海报",
+      "voiceTitle": "钟无艳_野蛮之锤_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 118,
+      "halfTitle": "孙膑_逆流之时_半身像",
+      "posterTitle": "孙膑_经典_海报",
+      "voiceTitle": "孙膑_逆流之时_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 119,
+      "halfTitle": "扁鹊_善恶怪医_半身像",
+      "posterTitle": "扁鹊_善恶怪医_海报",
+      "voiceTitle": "扁鹊_善恶怪医_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 120,
+      "halfTitle": "白起_最终兵器_半身像",
+      "posterTitle": "白起_经典_海报",
+      "voiceTitle": "白起_最终兵器_大厅语音1（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 121,
+      "halfTitle": "芈月_永恒之月_半身像",
+      "posterTitle": "芈月_经典_海报",
+      "voiceTitle": "芈月_永恒之月_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 123,
+      "halfTitle": "吕布_无双之魔_半身像",
+      "posterTitle": "吕布_经典_海报",
+      "voiceTitle": "吕布_无双之魔_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 124,
+      "halfTitle": "周瑜_铁血都督_半身像",
+      "posterTitle": "周瑜_经典_海报",
+      "voiceTitle": "周瑜_铁血都督_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 125,
+      "halfTitle": "元歌_无间傀儡_半身像",
+      "posterTitle": "元歌_经典_海报",
+      "voiceTitle": "元歌_无间傀儡_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 126,
+      "halfTitle": "夏侯惇_不羁之风_半身像",
+      "posterTitle": "夏侯惇_经典_海报",
+      "voiceTitle": "夏侯惇_不羁之风_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 127,
+      "halfTitle": "甄姬_洛神降临_半身像",
+      "posterTitle": "甄姬_经典_海报",
+      "voiceTitle": "甄姬_洛神降临_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 128,
+      "halfTitle": "曹操_鲜血枭雄_半身像",
+      "posterTitle": "曹操_经典_海报",
+      "voiceTitle": "曹操_鲜血枭雄_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 129,
+      "halfTitle": "典韦_狂战士_半身像",
+      "posterTitle": "典韦_经典_海报",
+      "voiceTitle": "典韦_狂战士_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 130,
+      "halfTitle": "宫本武藏_剑圣_半身像",
+      "posterTitle": "宫本武藏_经典_海报",
+      "voiceTitle": "宫本武藏_剑圣_大厅语音1（最后3秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 131,
+      "halfTitle": "李白_青莲剑仙_半身像",
+      "posterTitle": "李白_经典_海报",
+      "voiceTitle": "李白_青莲剑仙_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 132,
+      "halfTitle": "马可波罗_远游之枪_半身像",
+      "posterTitle": "马可波罗_经典_海报",
+      "voiceTitle": "马可波罗_远游之枪_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 133,
+      "halfTitle": "狄仁杰_断案大师_半身像",
+      "posterTitle": "狄仁杰_经典_海报",
+      "voiceTitle": "狄仁杰_断案大师_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 134,
+      "halfTitle": "达摩_拳僧_半身像",
+      "posterTitle": "达摩_经典_海报",
+      "voiceTitle": "达摩_拳僧_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 135,
+      "halfTitle": "项羽_霸王_半身像",
+      "posterTitle": "项羽_霸王别姬_海报",
+      "voiceTitle": "项羽_霸王_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 136,
+      "halfTitle": "武则天_女帝_半身像",
+      "posterTitle": "武则天_经典_海报",
+      "voiceTitle": "武则天_女帝_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 137,
+      "halfTitle": "司马懿_寂灭之心_半身像",
+      "posterTitle": "司马懿_经典_海报",
+      "voiceTitle": "司马懿_寂灭之心_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 138,
+      "halfTitle": "王维_空山遗客_半身像",
+      "posterTitle": "王维_原皮_海报",
+      "voiceTitle": "大厅语音-1（最后7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 139,
+      "halfTitle": "老夫子_万古长明_半身像",
+      "posterTitle": "老夫子_经典_海报",
+      "voiceTitle": "老夫子_万古长明_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 140,
+      "halfTitle": "关羽_一骑当千_半身像",
+      "posterTitle": "关羽_经典_海报",
+      "voiceTitle": "关羽_一骑当千_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 141,
+      "halfTitle": "貂蝉_绝世舞姬_半身像",
+      "posterTitle": "貂蝉_经典_海报",
+      "voiceTitle": "貂蝉_绝世舞姬_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 142,
+      "halfTitle": "安琪拉_暗夜萝莉_半身像",
+      "posterTitle": "安琪拉_经典_海报",
+      "voiceTitle": "安琪拉_暗夜萝莉_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 144,
+      "halfTitle": "程咬金_热烈之斧_半身像",
+      "posterTitle": "程咬金_经典_海报",
+      "voiceTitle": "程咬金_热烈之斧_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 146,
+      "halfTitle": "露娜_月光之女_半身像",
+      "posterTitle": "露娜_经典_海报",
+      "voiceTitle": "露娜_月光之女_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 148,
+      "halfTitle": "姜子牙_封神者_半身像",
+      "posterTitle": "姜子牙_经典_海报",
+      "voiceTitle": "姜子牙_封神者_大厅语音1（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 149,
+      "halfTitle": "刘邦_双面君主_半身像",
+      "posterTitle": "刘邦_经典_海报",
+      "voiceTitle": "刘邦_双面君主_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 150,
+      "halfTitle": "韩信_国士无双_半身像",
+      "posterTitle": "韩信_经典_海报",
+      "voiceTitle": "韩信_国士无双_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 151,
+      "halfTitle": "孙权_定旌之谋_半身像",
+      "posterTitle": "孙权_定旌之谋_海报",
+      "voiceTitle": "孙权_大厅出现3（最后7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 152,
+      "halfTitle": "王昭君_冰雪之华_半身像",
+      "posterTitle": "王昭君_经典_海报",
+      "voiceTitle": "王昭君_冰雪之华_大厅语音",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 153,
+      "halfTitle": "兰陵王_暗影刀锋_半身像",
+      "posterTitle": "兰陵王_经典_海报",
+      "voiceTitle": "兰陵王_暗影刀锋_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 154,
+      "halfTitle": "花木兰_传说之刃_半身像",
+      "posterTitle": "花木兰_经典_海报",
+      "voiceTitle": "花木兰_传说之刃_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 155,
+      "halfTitle": "艾琳_精灵之舞_半身像",
+      "posterTitle": "艾琳_经典_海报",
+      "voiceTitle": "艾琳_精灵之舞_大厅语音3（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 156,
+      "halfTitle": "张良_言灵之书_半身像",
+      "posterTitle": "张良_经典_海报",
+      "voiceTitle": "张良_言灵之书_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 157,
+      "halfTitle": "不知火舞_明媚烈焰_半身像",
+      "posterTitle": "不知火舞_经典_海报",
+      "voiceTitle": "不知火舞_明媚烈焰_移动语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 159,
+      "halfTitle": "朵莉亚_人鱼之歌_半身像",
+      "posterTitle": "朵莉亚_人鱼之歌_海报",
+      "voiceTitle": "大厅语音1（最后9秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 162,
+      "halfTitle": "娜可露露_鹰之守护_半身像",
+      "posterTitle": "娜可露露_经典_海报",
+      "voiceTitle": "娜可露露_鹰之守护_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 163,
+      "halfTitle": "橘右京_神梦一刀_半身像",
+      "posterTitle": "橘右京_经典_海报",
+      "voiceTitle": "橘右京_神梦一刀_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 166,
+      "halfTitle": "亚瑟_圣骑之力_半身像",
+      "posterTitle": "亚瑟_经典_海报",
+      "voiceTitle": "亚瑟_圣骑之力_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 167,
+      "halfTitle": "孙悟空_齐天大圣_半身像",
+      "posterTitle": "孙悟空_齐天大圣（原皮）_海报",
+      "voiceTitle": "孙悟空_齐天大圣_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 168,
+      "halfTitle": "牛魔_精英酋长_半身像",
+      "posterTitle": "牛魔_经典_海报",
+      "voiceTitle": "牛魔_精英酋长_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 169,
+      "halfTitle": "后羿_半神之弓_半身像",
+      "posterTitle": "后羿_半神之弓_海报",
+      "voiceTitle": "后羿_半神之弓_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 170,
+      "halfTitle": "刘备_仁德义枪_半身像",
+      "posterTitle": "刘备_经典_海报",
+      "voiceTitle": "刘备_仁德义枪_大厅语音1（最后2秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 171,
+      "halfTitle": "张飞_禁血狂兽_半身像",
+      "posterTitle": "张飞_经典_海报",
+      "voiceTitle": "张飞_禁血狂兽_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 172,
+      "halfTitle": "蚩奼_五兵之主_半身像",
+      "posterTitle": "蚩奼_五兵之主_海报",
+      "voiceTitle": "大厅喊话1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 173,
+      "halfTitle": "李元芳_王都密探_半身像",
+      "posterTitle": "李元芳_经典_海报",
+      "voiceTitle": "李元芳_王都密探_大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 174,
+      "halfTitle": "虞姬_森之风灵_半身像",
+      "posterTitle": "虞姬_经典_海报",
+      "voiceTitle": "虞姬_森之风灵_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 175,
+      "halfTitle": "钟馗_虚灵城判_半身像",
+      "posterTitle": "钟馗_经典_海报",
+      "voiceTitle": "钟馗_虚灵城判_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 176,
+      "halfTitle": "杨玉环_霓裳风华_半身像",
+      "posterTitle": "杨玉环_经典_海报",
+      "voiceTitle": "杨玉环_霓裳风华_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 177,
+      "halfTitle": "苍_苍狼末裔_半身像",
+      "posterTitle": "苍_苍狼末裔_海报",
+      "voiceTitle": "大厅出现2",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 178,
+      "halfTitle": "杨戬_根源之目_半身像",
+      "posterTitle": "杨戬_经典_海报",
+      "voiceTitle": "杨戬_根源之目_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 179,
+      "halfTitle": "女娲_至高创世_半身像",
+      "posterTitle": "女娲_经典_海报",
+      "voiceTitle": "女娲_至高创世_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 180,
+      "halfTitle": "哪吒_桀骜炎枪_半身像",
+      "posterTitle": "哪吒_经典_海报",
+      "voiceTitle": "哪吒_桀骜炎枪_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 182,
+      "halfTitle": "干将莫邪_淬命双剑_半身像",
+      "posterTitle": "干将莫邪_经典_海报",
+      "voiceTitle": "干将莫邪_淬命双剑_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 183,
+      "halfTitle": "雅典娜_圣域余晖_半身像",
+      "posterTitle": "雅典娜_经典_海报",
+      "voiceTitle": "雅典娜_圣域余晖_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 184,
+      "halfTitle": "蔡文姬_天籁弦音_半身像",
+      "posterTitle": "蔡文姬_经典_海报",
+      "voiceTitle": "蔡文姬_天籁弦音_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 186,
+      "halfTitle": "太乙真人_炼金大师_半身像",
+      "posterTitle": "太乙真人_经典_海报",
+      "voiceTitle": "太乙真人_炼金大师_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 187,
+      "halfTitle": "东皇太一_噬灭日蚀_半身像",
+      "posterTitle": "东皇太一_经典_海报",
+      "voiceTitle": "东皇太一_噬灭日蚀_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 188,
+      "halfTitle": "大禹_鼎镇山河_半身像",
+      "posterTitle": "大禹_鼎镇山河_海报",
+      "voiceTitle": "大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 189,
+      "halfTitle": null,
+      "posterTitle": "鬼谷子_经典_海报",
+      "voiceTitle": "鬼谷子_万物有灵_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": true
+    },
+    {
+      "heroId": 190,
+      "halfTitle": "诸葛亮_绝代智谋_半身像",
+      "posterTitle": "诸葛亮_经典_海报",
+      "voiceTitle": "诸葛亮_绝代智谋_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 191,
+      "halfTitle": "大乔_沧海之曜_半身像",
+      "posterTitle": "大乔_经典_海报",
+      "voiceTitle": "大乔_沧海之曜_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 192,
+      "halfTitle": "黄忠_燃魂重炮_半身像",
+      "posterTitle": "黄忠_经典_海报",
+      "voiceTitle": "黄忠_燃魂重炮_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 193,
+      "halfTitle": "铠_破灭刃锋_半身像",
+      "posterTitle": "铠_经典_海报",
+      "voiceTitle": "铠_破灭刃锋_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 194,
+      "halfTitle": "苏烈_不屈铁壁_半身像",
+      "posterTitle": "苏烈_经典_海报",
+      "voiceTitle": "苏烈_不屈铁壁_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 195,
+      "halfTitle": "百里玄策_嚣狂之镰_半身像",
+      "posterTitle": "百里玄策_经典_海报",
+      "voiceTitle": "百里玄策_嚣狂之镰_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 196,
+      "halfTitle": "百里守约_静谧之眼_半身像",
+      "posterTitle": "百里守约_经典_海报",
+      "voiceTitle": "百里守约_静谧之眼_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 197,
+      "halfTitle": "弈星_天元之弈_半身像",
+      "posterTitle": "弈星_经典_海报",
+      "voiceTitle": "弈星_天元之弈_大厅语音1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 198,
+      "halfTitle": "梦奇_入梦之灵_半身像",
+      "posterTitle": "梦奇_入梦之灵_海报",
+      "voiceTitle": "梦奇_大厅语音1（前2秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 199,
+      "halfTitle": "公孙离_幻舞玲珑_半身像",
+      "posterTitle": "公孙离_经典_海报",
+      "voiceTitle": "公孙离_幻舞玲珑_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 312,
+      "halfTitle": "沈梦溪_爆弹怪猫_半身像",
+      "posterTitle": "沈梦溪_经典_海报",
+      "voiceTitle": "沈梦溪_爆弹怪猫_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 501,
+      "halfTitle": "明世隐_灵魂劫卜_半身像",
+      "posterTitle": "明世隐_经典_海报",
+      "voiceTitle": "明世隐_灵魂劫卜_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 502,
+      "halfTitle": "裴擒虎_六合虎拳_半身像",
+      "posterTitle": "裴擒虎_经典_海报",
+      "voiceTitle": "裴擒虎_六合虎拳_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 503,
+      "halfTitle": "狂铁_战车意志_半身像",
+      "posterTitle": "狂铁_经典_海报",
+      "voiceTitle": "狂铁_战车意志_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 504,
+      "halfTitle": "米莱狄_筑城者_半身像",
+      "posterTitle": "米莱狄_经典_海报",
+      "voiceTitle": "米莱狄_筑城者_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 505,
+      "halfTitle": "瑶_鹿灵守心_半身像",
+      "posterTitle": "瑶_经典_海报",
+      "voiceTitle": "瑶_鹿灵守心_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 506,
+      "halfTitle": "云中君_流云之翼_半身像",
+      "posterTitle": "云中君_经典_海报",
+      "voiceTitle": "大厅出现1（第3-7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 507,
+      "halfTitle": "李信_谋世之战_半身像",
+      "posterTitle": "李信_经典_海报",
+      "voiceTitle": "李信_谋世之战_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 508,
+      "halfTitle": "伽罗_破魔之箭_半身像",
+      "posterTitle": "伽罗_经典_海报",
+      "voiceTitle": "伽罗_破魔之箭_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 509,
+      "halfTitle": "盾山_无尽之盾_半身像",
+      "posterTitle": "盾山_经典_海报",
+      "voiceTitle": "盾山-拾年声藏贺文",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 510,
+      "halfTitle": "孙策_光明之海_半身像",
+      "posterTitle": "孙策_经典_海报",
+      "voiceTitle": "孙策_光明之海_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 511,
+      "halfTitle": "猪八戒_无忧猛士_半身像",
+      "posterTitle": "猪八戒_经典_海报",
+      "voiceTitle": "猪八戒_无忧猛士_大厅出现（前6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 513,
+      "halfTitle": "上官婉儿_惊鸿之笔_半身像",
+      "posterTitle": "上官婉儿_经典_海报",
+      "voiceTitle": "上官婉儿_惊鸿之笔_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 514,
+      "halfTitle": "亚连_追忆之刃_半身像",
+      "posterTitle": "亚连_追忆之刃_海报",
+      "voiceTitle": "亚连_追忆之刃_大厅出现2（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 515,
+      "halfTitle": "嫦娥_寒月公主_半身像",
+      "posterTitle": "嫦娥_经典_海报",
+      "voiceTitle": "嫦娥_寒月公主_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 517,
+      "halfTitle": "大司命_肃归之戈_半身像",
+      "posterTitle": "大司命_肃归之戈_海报",
+      "voiceTitle": "大司命_大厅喊话3（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 518,
+      "halfTitle": "马超_冷晖之枪_半身像",
+      "posterTitle": "马超_经典_海报",
+      "voiceTitle": "马超_冷晖之枪_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 519,
+      "halfTitle": "敖隐_凌霄真龙_半身像",
+      "posterTitle": "敖隐_凌霄真龙_海报",
+      "voiceTitle": "敖隐_大厅语音1（前3秒+后3秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 521,
+      "halfTitle": "海月_永夜之心_半身像",
+      "posterTitle": "海月_永夜之心_海报",
+      "voiceTitle": "海月_永夜之心_大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 522,
+      "halfTitle": "曜_星辰之子_半身像",
+      "posterTitle": "曜_经典_海报",
+      "voiceTitle": "曜_星辰之子_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 523,
+      "halfTitle": "西施_幻纱之灵_半身像",
+      "posterTitle": "西施_经典_海报",
+      "voiceTitle": "西施_幻纱之灵_大厅语音1（第2-6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 524,
+      "halfTitle": "蒙犽_烈炮小子_半身像",
+      "posterTitle": "蒙犽_经典_海报",
+      "voiceTitle": "蒙犽_烈炮小子_大厅语音1（最后7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 525,
+      "halfTitle": "鲁班大师_神匠_半身像",
+      "posterTitle": "鲁班大师_经典_海报",
+      "voiceTitle": "大厅语音1（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 527,
+      "halfTitle": "蒙恬_秩序统将_半身像",
+      "posterTitle": "蒙恬_经典_海报",
+      "voiceTitle": "蒙恬_秩序统将_大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 528,
+      "halfTitle": "澜_鲨之猎刃_半身像",
+      "posterTitle": "澜_经典_海报",
+      "voiceTitle": "澜_鲨之猎刃_大厅语音1（第7-11秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 529,
+      "halfTitle": "盘古_破晓之神_半身像",
+      "posterTitle": "盘古_经典_海报",
+      "voiceTitle": "盘古_破晓之神_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 531,
+      "halfTitle": "镜_破镜之刃_半身像",
+      "posterTitle": "镜_经典_海报",
+      "voiceTitle": "镜_破镜之刃_大厅语音2（最后3秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 533,
+      "halfTitle": "阿古朵_山林之子_半身像",
+      "posterTitle": "阿古朵_山林之子_海报",
+      "voiceTitle": "阿古朵_山林之子_大厅出现1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 534,
+      "halfTitle": "桑启_萤火之旅_半身像",
+      "posterTitle": "桑启_萤火之旅_海报",
+      "voiceTitle": "桑启_萤火之旅_大厅语音3（第7-14秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 536,
+      "halfTitle": "夏洛特_玫瑰剑士_半身像",
+      "posterTitle": "夏洛特_经典_海报",
+      "voiceTitle": "夏洛特_玫瑰剑士_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 537,
+      "halfTitle": "司空震_雷霆之王_半身像",
+      "posterTitle": "司空震_经典_海报",
+      "voiceTitle": "司空震_雷霆之王_大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 538,
+      "halfTitle": "云缨_燎原之心_半身像",
+      "posterTitle": "云缨_经典_海报",
+      "voiceTitle": "云缨_燎原之心_大厅出现1（第4-9秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 540,
+      "halfTitle": "金蝉_渡世行者_半身像",
+      "posterTitle": "金蝉_经典_海报",
+      "voiceTitle": "金蝉_渡世行者_大厅语音1（最后7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 542,
+      "halfTitle": "暃_玉城之子_半身像",
+      "posterTitle": "暃_经典_海报",
+      "voiceTitle": "暃_玉城之子_大厅语音_1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 544,
+      "halfTitle": "赵怀真_自在之心_半身像",
+      "posterTitle": "赵怀真_自在之心",
+      "voiceTitle": "赵怀真_自在之心_大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 545,
+      "halfTitle": "莱西奥_火鹰船长_半身像",
+      "posterTitle": "莱西奥_火鹰船长",
+      "voiceTitle": "莱西奥_火鹰船长_大厅语音1（第2-6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 547,
+      "halfTitle": "卢雅那_蛇焰使者_半身像",
+      "posterTitle": "卢雅那_蛇焰使者_海报",
+      "voiceTitle": "大厅语音-1（前5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 548,
+      "halfTitle": "戈娅_沙海飞舟_半身像",
+      "posterTitle": "戈娅_沙海飞舟",
+      "voiceTitle": "戈娅_沙海飞舟_大厅语音1（最后4秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 549,
+      "halfTitle": "心魔六耳_孙悟空命格_半身像",
+      "posterTitle": "孙悟空命格·心魔六耳_海报",
+      "voiceTitle": "大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 550,
+      "halfTitle": "空空儿_笑面鬼手_半身像",
+      "posterTitle": "空空儿_笑面鬼手_海报",
+      "voiceTitle": "大厅语音1",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 558,
+      "halfTitle": "影_黯羽东君_半身像",
+      "posterTitle": "影_黯羽东君_海报",
+      "voiceTitle": "大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 563,
+      "halfTitle": "海诺_命运之子_半身像",
+      "posterTitle": "海诺_命运之子_海报",
+      "voiceTitle": "凌驾于命运之上的，从不是神明，而是决心（最后7秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 564,
+      "halfTitle": "姬小满_武道奇才_半身像",
+      "posterTitle": "姬小满_武道奇才",
+      "voiceTitle": "姬小满_武道奇才_大厅语音1（最后6秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 577,
+      "halfTitle": "少司缘_聆愿之祝_半身像",
+      "posterTitle": "少司缘_聆愿之祝_海报",
+      "voiceTitle": "大厅语音1（第2-11秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 581,
+      "halfTitle": "元流之子 坦克_止戈之道-男_半身像",
+      "posterTitle": "元流之子_武道之力-男_海报",
+      "voiceTitle": "大厅喊话1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 582,
+      "halfTitle": "元流之子 法师_万妙之心-女_半身像",
+      "posterTitle": "元流之子 法师_万妙之心-男",
+      "voiceTitle": "大厅喊话1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 583,
+      "halfTitle": "元流之子 刺客_破局之识_男_半身像",
+      "posterTitle": "元流之子 刺客_破局之识-女_海报",
+      "voiceTitle": "大厅喊话1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 584,
+      "halfTitle": "元流之子 射手_沉舟之志-女_半身像",
+      "posterTitle": "元流之子 射手_沉舟之志-女_海报",
+      "voiceTitle": "大厅喊话1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    },
+    {
+      "heroId": 585,
+      "halfTitle": "元流之子 辅助_守望之诺-女_半身像",
+      "posterTitle": "元流之子 辅助_守望之诺-女_海报",
+      "voiceTitle": "大厅喊话1（最后5秒）",
+      "cropMethod": "full-height-vertical",
+      "halfFromOriginalPoster": false
+    }
+  ],
+  "verticalRule": "原皮海报保留完整纵向画面，按英雄横向位置裁切，非头像裁切"
+}
