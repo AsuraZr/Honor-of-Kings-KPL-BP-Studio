@@ -4,8 +4,8 @@
 
 **Honor of Kings KPL-BP-Studio** is a local Ban/Pick analysis workbench for the Honor of Kings KPL professional league. It covers the 2026 Grand Finals, the 2026 KPL Summer Split, and combined two-season data, including hero ban/pick/win rates, team records, synergy probabilities, coach-side BP modeling, and incremental synchronization from the official Tencent match API.
 
-- **Version:** v1.4.7
-- **Latest update:** v1.4.7 adds a per-launch asset token, a visible UI build badge, and WebView2 cache bypass to guarantee the updated frontend loads.
+- **Version:** v1.4.8
+- **Latest update:** v1.4.8 fixes match-mode lane labels so they stay bound to fixed broadcast slots instead of following hero role assignments.
 - **GitHub:** <https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - **Official KPL live page:** <https://kpl.qq.com/>
 - **Update fallback:** <https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>
@@ -24,9 +24,9 @@
 
 当前随包快照：**176 场系列赛 / 721 局 BP / 133 位英雄 / 18 支战队**，数据覆盖至 2026-10-22 18:00。
 
-**版本：v1.4.7**
+**版本：v1.4.8**
 
-- 最新更新：v1.4.7 增加每次启动唯一资源令牌和可见 UI 版本徽标，彻底绕过 WebView 旧前端缓存；端口占用时弹窗提示。
+- 最新更新：v1.4.8 修复比赛模式半身像海报下方位置文字跟随英雄分路漂移的问题，文字与图标固定到左右槽位。
 - GitHub 仓库：<https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - KPL 官方直播：<https://kpl.qq.com/>
 - 软件顶部“检查更新”会读取 GitHub 最新 Release；如无法更新，请点击备用链接：<https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>

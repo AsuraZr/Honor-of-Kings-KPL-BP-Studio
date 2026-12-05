@@ -8,7 +8,7 @@
   const ALL = 'ALL';
   const SEASONS = ['KPL2026S3', 'KPL2026S2'];
   const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
-  const APP_VERSION = '1.4.7';
+  const APP_VERSION = '1.4.8';
   const RUN_TOKEN = document.querySelector('meta[name="kpl-run"]')?.content || '';
   const ASSET_REVISION = RUN_TOKEN ? `${APP_VERSION}-${RUN_TOKEN}` : APP_VERSION;
   const GITHUB_OWNER = 'AsuraZr';
@@ -26,6 +26,18 @@
   const heroAlphaCompare = (a, b) => HERO_NAME_COLLATOR.compare(a.name, b.name) || a.id - b.id;
   const CHANGELOG_SEEN_KEY = 'kpl.changelogSeenVersion';
   const VERSION_HISTORY = [
+    {
+      version: '1.4.8',
+      date: '2026-12-05',
+      zh: [
+        '修复比赛模式计时板/半身像海报下方位置文字跟随英雄分路变化的问题',
+        '位置文字与分路图标固定到左右槽位，蓝方 0-4、红方镜像 4-0'
+      ],
+      en: [
+        'Fixed lane labels under match-mode posters changing with hero role assignments',
+        'Lane labels and icons are now bound to fixed broadcast slots; blue 0-4 and red mirrored 4-0'
+      ]
+    },
     {
       version: '1.4.7',
       date: '2026-12-05',
@@ -3504,12 +3516,14 @@
     const isBlue = side === 'blue';
     const slots = sidePickSlots(sd.picks, isBlue);
     const nextSlot = choosePickSlot(sd);
-    return slots.map(({ hero, label, role, index }) => {
+    return slots.map(({ hero, label, role, index }, visibleIndex) => {
       const slotIndex = Number.isInteger(index) ? index : sd.picks.indexOf(hero?.id);
+      // Broadcast positions are fixed. Text/icons follow the visual slot, not
+      // the hero's assigned lane (red side is mirrored).
+      const laneIndex = isBlue ? visibleIndex : 4 - visibleIndex;
       const isCurrent = editable && action && action.type === 'pick'
         && action.side === side && slotIndex === nextSlot;
       if (!hero) {
-        const laneIndex = Number.isInteger(slotIndex) ? slotIndex : 0;
         const iconHtml = `<img class="kbb-lane-icon" src="${laneIconUrl(laneIndex)}" alt="${esc(ROLE_ORDER[laneIndex] || '')}" decoding="async">`;
         return `<div class="kbb-seat is-empty is-poster-seat ${isCurrent ? 'is-current' : ''}" data-open-drawer>
           ${iconHtml}
@@ -3519,7 +3533,7 @@
       const just = state.lastAction?.heroId === hero.id && Date.now() - state.lastAction.ts < 1200;
       return `<button type="button" class="kbb-seat is-filled is-poster-seat ${just ? 'is-just' : ''}" data-inspect-hero="${hero.id}" data-slot-type="pick" data-slot-side="${side}" data-slot-index="${slotIndex}" title="${esc(hero.name)}">
         ${heroPosterImage(hero, 'kbb-poster', hero.name)}
-        <span class="kbb-player-name" data-player-name-side="${side}" data-player-name-index="${slotIndex}">${esc(playerDisplayName(side, slotIndex))}</span>
+        <span class="kbb-player-name" data-player-name-side="${side}" data-player-name-index="${laneIndex}">${esc(playerDisplayName(side, laneIndex))}</span>
       </button>`;
     }).join('');
   }
@@ -3534,7 +3548,8 @@
     const slots = sidePickSlots(game[side].picks, isBlue);
     return slots.map(({ hero, role, index }, visibleIndex) => {
       const pickIndex = Number.isInteger(index) ? index : 0;
-      const laneIndex = role ? Math.max(0, ROLE_ORDER.indexOf(role)) : pickIndex;
+      // Keep the lane label and icon bound to the fixed broadcast column.
+      const laneIndex = isBlue ? visibleIndex : 4 - visibleIndex;
       const player = playerDisplayName(side, laneIndex);
       const just = hero && state.lastAction?.heroId === hero.id
         && state.lastAction?.side === side && Date.now() - state.lastAction.ts < 1800;
