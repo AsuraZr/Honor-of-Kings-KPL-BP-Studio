@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Local web server for KPL BP Studio.
 
 Serves the static workbench, a compact JSON snapshot, sync status, and a
@@ -12,6 +12,7 @@ import argparse
 import json
 import mimetypes
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -558,7 +559,7 @@ def auto_sync_loop(stop_event: threading.Event) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "KPLBPStudio/1.4.4"
+    server_version = "KPLBPStudio/1.4.6"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Keep the console clean; only log API errors and non-static failures.
@@ -663,7 +664,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "app": "KPL-BP-Studio",
-                    "version": "1.4.4",
+                    "version": "1.4.6",
                     "autoSyncSeconds": AUTO_SYNC_SECONDS,
                     "dataDir": str(DATA_DIR),
                     "source": "腾讯王者荣耀官方赛事中台（与王者营地赛事数据同源）",
@@ -740,6 +741,36 @@ class Handler(BaseHTTPRequestHandler):
         self._send_json({"error": "not found"}, HTTPStatus.NOT_FOUND)
 
 
+def clear_webview_cache_for_version(version: str) -> None:
+    """Discard WebView2 HTTP caches once per app version.
+
+    Local Storage (drafts/settings) is intentionally preserved; only caches
+    that can serve previous releases' images and scripts are removed.
+    """
+    marker = DATA_DIR / "webview-cache-version.txt"
+    try:
+        if marker.read_text(encoding="utf-8").strip() == version:
+            return
+    except OSError:
+        pass
+    base = DATA_DIR / "webview" / "EBWebView" / "Default"
+    for rel in (
+        "Cache",
+        "Code Cache",
+        "GPUCache",
+        "DawnCache",
+        "GrShaderCache",
+        "ShaderCache",
+        "Service Worker",
+    ):
+        shutil.rmtree(base / rel, ignore_errors=True)
+    try:
+        marker.write_text(version, encoding="utf-8")
+    except OSError:
+        pass
+    print(f"  已清理旧版 WebView 缓存：v{version}", flush=True)
+
+
 def open_browser_url(url: str) -> None:
     """Open the local UI with Windows-native fallbacks.
 
@@ -801,7 +832,7 @@ def main() -> int:
 
     url = f"http://{args.host}:{args.port}"
     try:
-        version = (BUNDLE_ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        version = (BUNDLE_ROOT / "VERSION").read_text(encoding="utf-8").lstrip("\ufeff").strip()
     except OSError:
         version = str(int(time.time()))
     desktop_url = f"{url}/?v={urllib.parse.quote(version)}"
@@ -819,6 +850,7 @@ def main() -> int:
         except Exception as exc:
             print(f"  桌面模式不可用（{exc}），回退到浏览器模式", flush=True)
         else:
+            clear_webview_cache_for_version(version)
             server_thread = threading.Thread(
                 target=httpd.serve_forever,
                 name="kpl-http-server",

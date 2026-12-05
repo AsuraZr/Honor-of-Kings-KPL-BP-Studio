@@ -4116,3 +4116,45 @@ body.pool-drawer-open { overflow: hidden; }
   width: 16px; height: 16px; margin-top: -5.5px; border-radius: 50%;
   background: var(--gold-2); border: 2px solid #fff5dc; appearance: none;
 }
+
+/* =========================================================
+   比赛模式：英雄池放到 BP 棋盘下方，与普通模式同一套面板
+   ========================================================= */
+body.match-mode { overflow: auto !important; }
+body.match-mode .app-main { height: auto !important; min-height: calc(100dvh - 52px); }
+body.match-mode #draftPage {
+  height: auto !important; min-height: calc(100dvh - 52px); overflow: visible !important;
+  padding: 12px 16px 14px; gap: 10px;
+}
+body.match-mode #draftPage > .match-center-column {
+  flex: 0 0 auto !important; height: calc(100dvh - 78px); min-height: 0;
+}
+body.match-mode #draftPage > .match-pool-area { order: 4; flex: 0 0 auto; width: 100%; margin: 0; }
+body.match-picking .draft-main,
+body.match-mode .draft-main {
+  position: static !important; inset: auto !important; left: auto !important; right: auto !important;
+  top: auto !important; bottom: auto !important; display: grid; margin: 0; padding: 0;
+  grid-template-columns: minmax(0, 1fr); align-items: stretch;
+}
+body.match-picking .draft-main > .pool-panel,
+body.match-mode .draft-main > .pool-panel {
+  height: auto !important; max-height: none !important; min-height: 0;
+  display: flex; flex-direction: column; padding: 13px 15px 14px;
+}
+body.match-mode .match-pool-area .hero-grid {
+  flex: 0 1 auto; min-height: 260px; max-height: 604px; overflow-y: auto;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); margin-top: 10px;
+}
+body.match-mode .match-pool-area .pool-head { align-items: center; }
+body.match-mode .match-pool-area .pool-title { font-size: 15px; }
+body.match-mode .match-pool-area .pool-meta { font-size: 10px; }
+@media (max-width: 1050px) {
+  body.match-mode #draftPage > .match-center-column { height: auto; min-height: 900px; }
+}
+@media (max-width: 760px) {
+  body.match-mode #draftPage { padding: 8px; }
+  body.match-mode .match-pool-area .hero-grid { max-height: 460px; min-height: 220px; }
+}
+
+body.match-mode .match-pool-area .pool-panel .hero-grid { max-height: 604px !important; }
+

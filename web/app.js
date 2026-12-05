@@ -8,7 +8,7 @@
   const ALL = 'ALL';
   const SEASONS = ['KPL2026S3', 'KPL2026S2'];
   const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
-  const APP_VERSION = '1.4.4';
+  const APP_VERSION = '1.4.6';
   const GITHUB_OWNER = 'AsuraZr';
   const GITHUB_REPO = 'Honor-of-Kings-KPL-BP-Studio';
   const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
@@ -24,6 +24,38 @@
   const heroAlphaCompare = (a, b) => HERO_NAME_COLLATOR.compare(a.name, b.name) || a.id - b.id;
   const CHANGELOG_SEEN_KEY = 'kpl.changelogSeenVersion';
   const VERSION_HISTORY = [
+    {
+      version: '1.4.6',
+      date: '2026-12-05',
+      zh: [
+        '比赛模式英雄池固定到 BP 棋盘下方，海报和 BP 区域尺寸保持不变',
+        '比赛模式每次 Ban/Pick 后，已完成英雄置顶，英雄池自动回到顶部',
+        'Ban 时己方已用置顶，对方/双方已用灰色不可选；Pick 与普通模式同排序',
+        '巅峰对决彻底解锁元流之子，全局曾用也不影响；选中一个形态不再锁其他形态',
+        '桌面版按版本自动清理 WebView2 旧缓存，保留草稿和设置'
+      ],
+      en: [
+        'Moved the Match Mode hero pool below the BP board without resizing the stage or BP area',
+        'Completed Ban/Pick heroes now move to the top after each action',
+        'Ban prioritizes own used heroes and disables enemy/both-used heroes; Pick shares Normal Mode sorting',
+        'Peak Showdown fully unlocks the Yuanliu family, even after prior global use',
+        'Desktop builds clear stale WebView2 caches per version while preserving drafts and settings'
+      ]
+    },
+    {
+      version: '1.4.5',
+      date: '2026-12-05',
+      zh: [
+        '比赛模式英雄池移到 BP 棋盘下方，与普通模式使用同一套内嵌面板',
+        'Ban 阶段己方全局已用英雄排在最前，对方/双方已用灰色不可选',
+        'Pick 阶段与普通模式共用同一套排序规则'
+      ],
+      en: [
+        'Moved the Match Mode hero pool below the BP board, matching Normal Mode',
+        'Ban drafts put own previously used heroes first and disable enemy/both-used heroes',
+        'Pick drafts now share the Normal Mode sort order'
+      ]
+    },
     {
       version: '1.4.4',
       date: '2026-11-29',
@@ -860,6 +892,7 @@
     matchAutoBusy: false,
     matchMusicUrls: { global: '', peak: '' },
     matchMusicNames: { global: '', peak: '' },
+    matchPoolScrollKey: '',
     season: SEASONS[0],
     heroMap: new Map(),
     yuanliuIds: new Set(),
@@ -2636,22 +2669,10 @@
 
           <div class="stage-current" id="stageCurrent"></div>
 
-          <button class="pool-drawer-fab" id="openPoolDrawer" type="button">
-            ${ICONS.search}<span>选择英雄</span>
-          </button>
-          <div class="pool-drawer-root" id="poolDrawerRoot" hidden>
-            <div class="pool-drawer-overlay" data-close-drawer></div>
-            <aside class="pool-drawer" id="poolDrawer" aria-label="英雄选择">
-              <div class="pool-drawer-head">
-                <strong>选择英雄</strong>
-                <button type="button" class="pool-drawer-close" data-close-drawer aria-label="关闭">×</button>
-              </div>
-              ${poolPanelHtml}
-            </aside>
+          <div class="draft-main match-pool-area">
+            ${poolPanelHtml}
           </div>
 
-
-          <aside class="panel coach-panel" id="coachPanel" aria-label="教练席建议" hidden></aside>
           <div class="draft-analysis" id="draftAnalysis" hidden></div>
         </section>`;
     } else {
@@ -2891,7 +2912,12 @@
         return;
       }
       if (event.target.closest('[data-open-drawer]')) {
-        openPoolDrawer();
+        if (state.matchMode) {
+          $('.match-pool-area')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          $('#draftSearch')?.focus({ preventScroll: true });
+        } else {
+          openPoolDrawer();
+        }
       }
     });
     $('#importDraftBtn')?.addEventListener('click', openImportDraftModal);
@@ -4324,12 +4350,15 @@
     const ownPick = isBlueSide ? bluePick : redPick;
     const otherPick = isBlueSide ? redPick : bluePick;
     const prior = priorPicks(series, side, game.no);
+    const otherPrior = priorPicks(series, isBlueSide ? 'red' : 'blue', game.no);
     const labels = [];
     let disabled = false;
     let mainLabel = '';
     const familyPicked = hasYuanliu([...game.blue.picks, ...game.red.picks]);
-    const familyPrior = type === 'pick' && hasYuanliu(prior);
-    if (type === 'pick' && isYuanliuId(id) && !bluePick && !redPick && (familyPicked || familyPrior)) {
+    // Peak Showdown unlocks the Yuanliu family, including after the family was
+    // used in earlier global-BP games. The family lock only applies to normal BP.
+    const familyPrior = type === 'pick' && game.mode !== 'peak' && hasYuanliu(prior);
+    if (type === 'pick' && game.mode !== 'peak' && isYuanliuId(id) && !bluePick && !redPick && (familyPicked || familyPrior)) {
       return {
         disabled: true,
         labels: [familyPrior ? '己方全局已出元流之子' : '元流之子已锁定'],
@@ -4356,7 +4385,19 @@
     if (type === 'pick' && prior.has(id)) {
       return { disabled: true, labels: ['己方全局已用'], mainLabel: '己方全局已用', prior: true };
     }
-    if (prior.has(id)) labels.push('己方曾用');
+    if (type === 'ban') {
+      const ownUsed = prior.has(id);
+      const enemyUsed = otherPrior.has(id);
+      if (ownUsed && enemyUsed) {
+        return { disabled: true, labels: ['双方全局已用'], mainLabel: '双方全局已用', prior: true };
+      }
+      if (enemyUsed) {
+        return { disabled: true, labels: ['对方全局已用'], mainLabel: '对方全局已用', prior: true };
+      }
+      if (ownUsed) labels.push('己方已用');
+    } else if (prior.has(id)) {
+      labels.push('己方曾用');
+    }
     return { disabled, labels, mainLabel };
   }
 
@@ -4436,9 +4477,24 @@
       if (sort === 'pick') return stats.pickRate || 0;
       return statsPresence(stats);
     };
-    heroes = state.matchMode
-      ? heroes.sort(heroAlphaCompare)
-      : heroes.sort((a, b) => value(b) - value(a) || a.id - b.id);
+    const byValue = (a, b) => value(b) - value(a) || a.id - b.id;
+    const completedAt = new Map();
+    if (state.matchMode && action) {
+      game.actions.forEach((entry, index) => completedAt.set(Number(entry.heroId), index));
+    }
+    const ownPrior = action?.type === 'ban' ? priorPicks(series, action.side, game.no) : null;
+    heroes.sort((a, b) => {
+      const aDone = completedAt.has(Number(a.id)) ? 0 : 1;
+      const bDone = completedAt.has(Number(b.id)) ? 0 : 1;
+      if (aDone !== bDone) return aDone - bDone;
+      if (!aDone) return completedAt.get(Number(b.id)) - completedAt.get(Number(a.id));
+      if (ownPrior) {
+        const aOwn = ownPrior.has(Number(a.id)) ? 0 : 1;
+        const bOwn = ownPrior.has(Number(b.id)) ? 0 : 1;
+        if (aOwn !== bOwn) return aOwn - bOwn;
+      }
+      return byValue(a, b);
+    });
 
     const count = $('#poolCount');
     if (count) count.textContent = `${heroes.length} / ${state.data.heroes.length} 位`;
@@ -4457,7 +4513,8 @@
           ? '巅峰对决 BP 完成 · 可点击已选头像换英雄'
           : `巅峰对决 · 无 Ban · 双方盲选 · 蓝 ${blueCount}/5 · 红 ${redCount}/5`;
       } else if (action) {
-        meta.textContent = `${sideLabel}${action.type === 'ban' ? '禁用' : '选人'} · ${phaseLabel(game.step)}${state.matchMode ? ' · 比赛模式 · 首字母排序' : ' · 全局 BP 已锁定己方历史选用'}`;
+        const banNote = action.type === 'ban' ? ' · 己方已用优先 · 对方/双方已用不可选' : '';
+        meta.textContent = `${sideLabel}${action.type === 'ban' ? '禁用' : '选人'} · ${phaseLabel(game.step)}${state.matchMode ? ' · 比赛模式' : ''}${banNote || ' · 全局 BP 已锁定己方历史选用'}`;
       } else {
         meta.textContent = '本局 BP 已完成 · 可点击已选头像换英雄，或选择胜方';
       }
@@ -4466,6 +4523,14 @@
     if (!heroes.length) {
       grid.innerHTML = '<div class="empty-grid">没有找到符合条件的英雄</div>';
       return;
+    }
+
+    const poolScrollKey = `${game.no}:${game.actions.length}`;
+    if (state.matchMode && state.matchPoolScrollKey !== poolScrollKey) {
+      state.matchPoolScrollKey = poolScrollKey;
+      window.requestAnimationFrame(() => {
+        if (grid.isConnected) grid.scrollTop = 0;
+      });
     }
 
     grid.innerHTML = heroes.map((hero) => {

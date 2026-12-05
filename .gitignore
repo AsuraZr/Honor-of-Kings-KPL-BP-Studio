@@ -32,3 +32,6 @@ data/vertical-face-x.json
 data/webview/
 audio-export/
 build-assets/sign-local.ps1
+
+data/webview-cache-version.txt
+
