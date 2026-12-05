@@ -8,7 +8,9 @@
   const ALL = 'ALL';
   const SEASONS = ['KPL2026S3', 'KPL2026S2'];
   const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
-  const APP_VERSION = '1.4.6';
+  const APP_VERSION = '1.4.7';
+  const RUN_TOKEN = document.querySelector('meta[name="kpl-run"]')?.content || '';
+  const ASSET_REVISION = RUN_TOKEN ? `${APP_VERSION}-${RUN_TOKEN}` : APP_VERSION;
   const GITHUB_OWNER = 'AsuraZr';
   const GITHUB_REPO = 'Honor-of-Kings-KPL-BP-Studio';
   const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
@@ -24,6 +26,22 @@
   const heroAlphaCompare = (a, b) => HERO_NAME_COLLATOR.compare(a.name, b.name) || a.id - b.id;
   const CHANGELOG_SEEN_KEY = 'kpl.changelogSeenVersion';
   const VERSION_HISTORY = [
+    {
+      version: '1.4.7',
+      date: '2026-12-05',
+      zh: [
+        '每次启动生成唯一资源令牌，彻底绕过 WebView 旧前端缓存',
+        '英雄池标题显示当前界面版本徽标，便于确认新版是否生效',
+        'WebView2 启动参数禁用 HTTP 缓存，并继续按版本清理缓存',
+        '端口被旧版占用时弹窗提示，不再静默退出'
+      ],
+      en: [
+        'Added a unique per-launch asset token to bypass stale WebView frontend caches',
+        'Added a visible UI build badge in the hero-pool title',
+        'Disabled WebView2 HTTP caching and kept per-version cache cleanup',
+        'Shows a dialog instead of exiting silently when the port is occupied'
+      ]
+    },
     {
       version: '1.4.6',
       date: '2026-12-05',
@@ -1106,7 +1124,7 @@
     if (!path) return path;
     if (/^(?:https?:|data:|blob:)/i.test(path)) return path;
     const sep = path.includes('?') ? '&' : '?';
-    return `${path}${sep}v=${encodeURIComponent(APP_VERSION)}`;
+    return `${path}${sep}v=${encodeURIComponent(ASSET_REVISION)}`;
   }
 
   function heroImage(hero, className = '', alt = null) {
@@ -2626,7 +2644,7 @@
           <section class="panel pool-panel" aria-label="英雄池">
             <div class="pool-head">
               <div>
-                <div class="pool-title">英雄池 <span class="count" id="poolCount"></span></div>
+                <div class="pool-title">英雄池 <span class="count" id="poolCount"></span><span class="build-badge" title="当前界面资源版本">v${APP_VERSION} · UI</span></div>
                 <div class="pool-meta" id="poolMeta"></div>
               </div>
               <div class="pool-tools">

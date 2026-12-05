@@ -12,6 +12,7 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,9 @@ ROOT = BUNDLE_ROOT
 SNAPSHOT_PATH = DATA_DIR / "snapshot.json"
 STATUS_PATH = DATA_DIR / "status.json"
 AUTO_SYNC_SECONDS = int(os.environ.get("KPL_AUTO_SYNC_SECONDS", "180"))
+# Unique per server process. Injected into HTML/JS/asset URLs so a stale
+# WebView cache can never reuse a previous frontend build.
+RUN_TOKEN = str(int(time.time() * 1000))
 DEFAULT_PORT = int(os.environ.get("KPL_PORT", "5170"))
 OCR_MAX_BYTES = 15 * 1024 * 1024
 BATTLE_CACHE = DATA_DIR / "cache" / "battles"
@@ -559,7 +563,7 @@ def auto_sync_loop(stop_event: threading.Event) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "KPLBPStudio/1.4.6"
+    server_version = "KPLBPStudio/1.4.7"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Keep the console clean; only log API errors and non-static failures.
@@ -624,6 +628,15 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             self._send_json({"error": "cannot read file"}, HTTPStatus.INTERNAL_SERVER_ERROR)
             return
+        if target.name == "index.html":
+            text = body.decode("utf-8")
+            text = text.replace("<head>", f'<head><meta name="kpl-run" content="{RUN_TOKEN}">', 1)
+            text = re.sub(
+                r'(?:app\.js|styles\.css)\?v=[0-9.]+',
+                lambda match: f"{match.group(0)}&run={RUN_TOKEN}",
+                text,
+            )
+            body = text.encode("utf-8")
         content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if target.suffix.lower() in {".js", ".css", ".html", ".json", ".svg"}:
             content_type += "; charset=utf-8"
@@ -664,7 +677,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "app": "KPL-BP-Studio",
-                    "version": "1.4.6",
+                    "version": "1.4.7",
                     "autoSyncSeconds": AUTO_SYNC_SECONDS,
                     "dataDir": str(DATA_DIR),
                     "source": "腾讯王者荣耀官方赛事中台（与王者营地赛事数据同源）",
@@ -828,6 +841,19 @@ def main() -> int:
         httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as exc:
         print(f"无法启动服务（端口 {args.port}）：{exc}", file=sys.stderr)
+        if args.desktop:
+            try:
+                import ctypes
+
+                ctypes.windll.user32.MessageBoxW(
+                    None,
+                    f"KPL BP Studio 无法启动：端口 {args.port} 已被占用。\n\n"
+                    "请先在任务管理器结束所有 KPL-BP-Studio.exe，再重新运行。",
+                    "KPL BP Studio",
+                    0x10,
+                )
+            except Exception:
+                pass
         return 1
 
     url = f"http://{args.host}:{args.port}"
@@ -835,7 +861,7 @@ def main() -> int:
         version = (BUNDLE_ROOT / "VERSION").read_text(encoding="utf-8").lstrip("\ufeff").strip()
     except OSError:
         version = str(int(time.time()))
-    desktop_url = f"{url}/?v={urllib.parse.quote(version)}"
+    desktop_url = f"{url}/?v={urllib.parse.quote(version)}&run={RUN_TOKEN}"
     print("=" * 64)
     print("  KPL BP Studio  |  王者荣耀 KPL BP 决策工作台")
     print(f"  {url}")
@@ -850,6 +876,10 @@ def main() -> int:
         except Exception as exc:
             print(f"  桌面模式不可用（{exc}），回退到浏览器模式", flush=True)
         else:
+            os.environ.setdefault(
+                "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                "--disable-http-cache --disk-cache-size=1",
+            )
             clear_webview_cache_for_version(version)
             server_thread = threading.Thread(
                 target=httpd.serve_forever,

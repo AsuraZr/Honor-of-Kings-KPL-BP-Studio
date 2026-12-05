@@ -16,12 +16,12 @@
         [
           StringStruct('CompanyName', 'MoYu XiuJiang'),
           StringStruct('FileDescription', 'Honor of Kings KPL-BP-Studio'),
-          StringStruct('FileVersion', '1.4.6.0'),
+          StringStruct('FileVersion', '1.4.7.0'),
           StringStruct('InternalName', 'KPL-BP-Studio'),
           StringStruct('LegalCopyright', 'Copyright (c) 2026 MoYu XiuJiang'),
           StringStruct('OriginalFilename', 'KPL-BP-Studio.exe'),
           StringStruct('ProductName', 'Honor of Kings KPL-BP-Studio'),
-          StringStruct('ProductVersion', '1.4.6.0')
+          StringStruct('ProductVersion', '1.4.7.0')
         ]
       )
     ]),

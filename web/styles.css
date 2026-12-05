@@ -4158,3 +4158,12 @@ body.match-mode .match-pool-area .pool-meta { font-size: 10px; }
 
 body.match-mode .match-pool-area .pool-panel .hero-grid { max-height: 604px !important; }
 
+
+/* 可见的界面资源版本，用于区分旧前端缓存。 */
+.build-badge {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 6px;
+  border: 1px solid rgba(184,148,79,.48); border-radius: 999px;
+  background: rgba(184,148,79,.12); color: var(--gold-2);
+  font-family: var(--display); font-size: 9px; font-weight: 700;
+  letter-spacing: .02em; white-space: nowrap;
+}
