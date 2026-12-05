@@ -29,7 +29,7 @@
       date: '2026-12-05',
       zh: [
         '比赛模式英雄池固定到 BP 棋盘下方，海报和 BP 区域尺寸保持不变',
-        '比赛模式每次 Ban/Pick 后，已完成英雄置顶，英雄池自动回到顶部',
+        '比赛模式每次 Ban/Pick 后，已完成英雄置顶，整个页面自动回到顶部',
         'Ban 时己方已用置顶，对方/双方已用灰色不可选；Pick 与普通模式同排序',
         '巅峰对决彻底解锁元流之子，全局曾用也不影响；选中一个形态不再锁其他形态',
         '桌面版按版本自动清理 WebView2 旧缓存，保留草稿和设置'
@@ -4530,6 +4530,7 @@
       state.matchPoolScrollKey = poolScrollKey;
       window.requestAnimationFrame(() => {
         if (grid.isConnected) grid.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
