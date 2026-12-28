@@ -5,7 +5,7 @@
 **Honor of Kings KPL-BP-Studio** is a local Ban/Pick analysis workbench for the Honor of Kings KPL professional league. It covers the 2026 Grand Finals, the 2026 KPL Summer Split, and combined two-season data, including hero ban/pick/win rates, team records, synergy probabilities, coach-side BP modeling, and incremental synchronization from the official Tencent match API.
 
 - **Version:** v1.5.0
-- **Latest update:** v1.5.0 adds the \"该我上场\" top banner video, a video-sampled gradient slogan in a tight, enlarged FZ CuHeiSong face (synthetic bold + 8° skew), a white match-mode UI, and the 2027 KPL Spring schedule (45 official round-one matches, 18 teams).
+- **Latest update:** v1.5.0 adds the \"该我上场\" top banner video, a video-sampled gradient slogan in a tight, enlarged FZ CuHeiSong face (regular weight + whole-word 10° skew), a white match-mode UI, and the 2027 KPL Spring schedule (45 official round-one matches, 18 teams).
 - **GitHub:** <https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - **Official KPL live page:** <https://kpl.qq.com/>
 - **Update fallback:** <https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>
@@ -26,7 +26,7 @@
 
 **版本：v1.5.0**
 
-- 最新更新：v1.5.0 置顶栏换成“该我上场”横幅视频；普通/比赛模式改成视频同色渐变“该我上场”（紧贴放大的方正粗黑宋简体，加粗+斜切）；比赛模式改为白色主题；新增 2027 KPL 春季赛官方赛程（常规赛第一轮 45 场、18 支战队）。
+- 最新更新：v1.5.0 置顶栏换成“该我上场”横幅视频；普通/比赛模式改成视频同色渐变“该我上场”（紧贴放大的方正粗黑宋简体，常规字重+整词斜切10°）；比赛模式改为白色主题；新增 2027 KPL 春季赛官方赛程（常规赛第一轮 45 场、18 支战队）。
 - GitHub 仓库：<https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - KPL 官方直播：<https://kpl.qq.com/>
 - 软件顶部“检查更新”会读取 GitHub 最新 Release；如无法更新，请点击备用链接：<https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>

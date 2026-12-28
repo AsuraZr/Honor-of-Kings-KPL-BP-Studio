@@ -31,14 +31,14 @@
       date: '2026-12-29',
       zh: [
         '置顶栏下方换成“该我上场”通栏横幅视频，贴顶完整显示',
-        '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”，配色取自视频，改用紧贴放大的方正粗黑宋简体（加粗 + 斜切 8°）',
+        '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”，配色取自视频，改用紧贴放大的方正粗黑宋简体（常规字重 + 整词斜切 10°）',
         '比赛模式界面改为白色主题，保留蓝/红/金强调色',
         '新增2027 KPL 春季赛赛程：官方常规赛第一轮45场、18支战队',
         '修复比赛模式 BP 点击英雄后回顶位置：回到海报区顶部，不再回到横幅视频顶部'
       ],
       en: [
         'Replaced the top banner video with the full-width "该我上场" banner attached below the fixed top bar',
-        'Updated the slogan in normal and match modes to "该我上场" with the video-sampled gradient, a tight enlarged FZ CuHeiSong face (synthetic bold + 8° skew) and a deep-blue shadow',
+        'Updated the slogan in normal and match modes to "该我上场" with the video-sampled gradient, a tight enlarged FZ CuHeiSong face (regular weight + whole-word 10° skew) and a deep-blue shadow',
         'Changed the match-mode UI to a white theme while retaining blue/red/gold accents',
         'Added the 2027 KPL Spring schedule: 45 official regular-season round-one matches across 18 teams',
         'Fixed the match-mode scroll target after a BP hero click: it now returns to the poster area instead of the banner video top'
