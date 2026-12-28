@@ -10,9 +10,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "KPL Smiley Sans";
-  src: url("assets/fonts/SmileySans-Oblique.ttf") format("truetype");
-  font-weight: 400 900;
+  font-family: "KPL FZ CuHeiSong";
+  src: url("assets/fonts/FZCuHeiSong.ttf") format("truetype");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -4272,8 +4272,8 @@ body:not(.match-mode) .kbb-motto,
 body.match-mode .match-center-column > #phasePanel .kbb-motto {
   display: flex; align-items: center; justify-content: center; gap: .01em;
   width: max-content; max-width: 100%; box-sizing: border-box; padding: 0 4px;
-  font-family: "KPL Smiley Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  font-size: clamp(34px, 3.5vw, 68px); font-weight: 400; line-height: .95;
+  font-family: "KPL FZ CuHeiSong", "Noto Sans SC", "Microsoft YaHei", serif;
+  font-size: clamp(34px, 3.5vw, 68px); font-weight: 900; line-height: .95;
   letter-spacing: -.01em; white-space: nowrap;
   color: transparent;
   background-image:
@@ -4285,7 +4285,7 @@ body.match-mode .match-center-column > #phasePanel .kbb-motto {
   text-shadow: none !important;
   filter: drop-shadow(0 3px 0 #203b70) drop-shadow(0 5px 8px rgba(28,59,125,.28));
 }
-.kbb-motto i { font-style: normal; }
+.kbb-motto i { font-style: normal; display: inline-block; transform: skewX(-8deg); transform-origin: center; }
 
 /* =========================================================
    v1.5.0 · 2027 春季赛官方赛程
