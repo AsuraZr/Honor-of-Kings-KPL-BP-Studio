@@ -9,6 +9,13 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "KPL Smiley Sans";
+  src: url("assets/fonts/SmileySans-Oblique.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   --xing-shu: "KPL Xing Shu", "KaiTi", "STKaiti", cursive;
   --bg: #070b12;
@@ -4263,23 +4270,22 @@ body.match-mode .series-game-chip.is-current { background: #eaf2fd; }
 .kbb-motto,
 body:not(.match-mode) .kbb-motto,
 body.match-mode .match-center-column > #phasePanel .kbb-motto {
-  display: flex; align-items: center; justify-content: space-between;
-  width: 100%; box-sizing: border-box; padding: 0 8px;
-  font-family: var(--xing-shu);
-  font-size: clamp(24px, 2.2vw, 42px); font-weight: 400; line-height: 1.05;
-  letter-spacing: .04em; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: .01em;
+  width: max-content; max-width: 100%; box-sizing: border-box; padding: 0 4px;
+  font-family: "KPL Smiley Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(34px, 3.5vw, 68px); font-weight: 400; line-height: .95;
+  letter-spacing: -.01em; white-space: nowrap;
   color: transparent;
-  background-image: linear-gradient(92deg, #df4c4b 0%, #e8791e 20%, #c99312 38%, #1295a8 60%, #3d63d3 80%, #8145c9 100%);
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.56) 0%, rgba(255,255,255,.08) 46%, rgba(255,255,255,0) 100%),
+    linear-gradient(102deg, #e8f9fd 0%, #c9effd 24%, #a5d9fc 48%, #b5d1f5 61%, #d9c8df 74%, #efc6c6 86%, #fddeb3 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0;
+  -webkit-text-stroke: 1.25px #294980;
   text-shadow: none !important;
-  filter: drop-shadow(0 1px 0 rgba(255,255,255,.65)) drop-shadow(0 2px 7px rgba(42,80,136,.26));
+  filter: drop-shadow(1px 1px 0 rgba(26,52,107,.8)) drop-shadow(0 3px 0 #203b70) drop-shadow(0 5px 8px rgba(28,59,125,.28));
 }
 .kbb-motto i { font-style: normal; }
-body:not(.match-mode) .kbb-motto {
-  background-image: linear-gradient(92deg, #ff6b61 0%, #ff9c38 20%, #ffd052 38%, #41d4d5 60%, #5d8bff 80%, #b881ff 100%);
-}
 
 /* =========================================================
    v1.5.0 · 2027 春季赛官方赛程

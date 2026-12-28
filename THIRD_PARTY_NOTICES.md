@@ -24,6 +24,7 @@
 | OpenCV (`opencv-python-headless`) | 英雄头像模板匹配 | Apache-2.0 |
 | PyInstaller | Windows exe 打包 | GPL-2.0-or-later，附 bootloader exception（允许分发打包后的程序） |
 | Windows OCR | 可选的文字识别 | Microsoft Windows 系统组件，不随本项目分发 |
+| Smiley Sans（得意黑） | “该我上场”标题字体 | SIL Open Font License 1.1；许可证见 `web/assets/fonts/SmileySans-LICENSE.txt` |
 
 分发 exe 或二进制包时，请随包保留本文件和根目录 `LICENSE`，并遵守上述依赖的许可证要求。各依赖的完整许可证文本可在其官方仓库或安装包中找到。
 
