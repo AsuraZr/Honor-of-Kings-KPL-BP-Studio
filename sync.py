@@ -78,12 +78,21 @@ ROLE_NAMES = {
 }
 
 SEASON_SPECS = {
+    "KPL2027S1": {
+        "display": "2027 KPL 春季赛",
+        "short": "春季赛",
+        "leagueName": "2027年KPL春季赛",
+        "fallbackLeagueId": "20260005",
+        "order": -1,
+        "year": "2027",
+    },
     "KPL2026S3": {
         "display": "2026 年度总决赛",
         "short": "年度总决赛",
         "leagueName": "2026年KPL年度总决赛",
         "fallbackLeagueId": "20260004",
         "order": 0,
+        "year": "2026",
     },
     "KPL2026S2": {
         "display": "2026 KPL 夏季赛",
@@ -91,6 +100,7 @@ SEASON_SPECS = {
         "leagueName": "2026年KPL夏季赛",
         "fallbackLeagueId": "20260003",
         "order": 1,
+        "year": "2026",
     },
 }
 
@@ -258,13 +268,17 @@ def discover_leagues() -> dict[str, dict[str, Any]]:
     rows = payload.get("results") or []
     found: dict[str, dict[str, Any]] = {}
     for season_id, spec in SEASON_SPECS.items():
+        wanted_year = str(spec.get("year") or "2026")
         candidates = [
             row
             for row in rows
-            if str(row.get("year")) == "2026"
-            and (
-                str(row.get("league_name", "")).replace(" ", "") == spec["leagueName"]
-                or spec["short"] in str(row.get("league_name", ""))
+            if str(row.get("cc_league_id") or "") == season_id
+            or (
+                str(row.get("year")) == wanted_year
+                and (
+                    str(row.get("league_name", "")).replace(" ", "") == spec["leagueName"]
+                    or spec["short"] in str(row.get("league_name", ""))
+                )
             )
         ]
         candidates.sort(key=lambda row: str(row.get("league_id", "")), reverse=True)
@@ -328,17 +342,53 @@ def fetch_season_base(season: dict[str, Any], force: bool) -> dict[str, Any]:
     }
     results: dict[str, Any] = {}
     for key, (endpoint, params) in tasks.items():
-        payload = http_json(endpoint, params)
-        items = payload.get("data") if key in ("heroes", "teams") else payload.get("results")
-        if items is None:
-            items = []
+        try:
+            payload = http_json(endpoint, params)
+            items = payload.get("data") if key in ("heroes", "teams") else payload.get("results")
+            if items is None:
+                items = []
+        except Exception as exc:  # noqa: BLE001
+            # 2027 spring is announced before its first match. The official
+            # hero/team settle endpoints return 404 "数据更新中" until play
+            # starts; keep the schedule usable and fill stats once published.
+            if key in ("heroes", "teams") and season["id"] == "KPL2027S1":
+                items = cache_read(paths[key]) or []
+                print(f"[warn] {season['id']} {key} 暂未发布，稍后自动补齐：{exc}", file=sys.stderr)
+            else:
+                raise
         write_json_atomic(paths[key], items)
         results[key] = items
+    if not results.get("teams") and results.get("matches"):
+        results["teams"] = team_entries_from_matches(results["matches"])
+        write_json_atomic(paths["teams"], results["teams"])
     if season["id"] == "KPL2026S3":
         results["standings"] = fetch_s3_standings()
     else:
         results["standings"] = None
     return results
+
+
+def team_entries_from_matches(matches: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Build the team-settle shape from a schedule before stats are published."""
+    teams: dict[str, dict[str, Any]] = {}
+    for match in matches:
+        for key in ("camp1", "camp2"):
+            camp = match.get(key) or {}
+            team_id = str(camp.get("team_id") or "")
+            if not team_id or team_id in teams:
+                continue
+            teams[team_id] = {
+                "team_info": {
+                    "team_id": team_id,
+                    "team_name": str(camp.get("team_name") or team_id),
+                    "team_icon": str(camp.get("team_icon") or ""),
+                    "end_time": "",
+                    "start_time": "",
+                    "team_abbreviation": str(camp.get("team_abbreviation") or ""),
+                },
+                "statistics_info": {},
+            }
+    return [teams[key] for key in sorted(teams)]
 
 
 def get_match_battle_list(
@@ -1267,6 +1317,59 @@ def build_s3_tts_placeholder(
         "groups": [],
         "note": "官方淘汰赛为 8 队 BO7 双败淘汰；当前尚未开赛，先展示胜者组 / 败者组 / 总决赛结构，赛后自动填入对阵。",
     }
+def build_schedule(
+    seasons: dict[str, dict[str, Any]],
+    season_base: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Full official match calendar, including announced but unplayed rounds."""
+    rows: list[dict[str, Any]] = []
+    for season_id in sorted(seasons, key=lambda key: seasons[key]["order"]):
+        for match in season_base.get(season_id, {}).get("matches") or []:
+            camp1 = match.get("camp1") or {}
+            camp2 = match.get("camp2") or {}
+            team1 = str(camp1.get("team_id") or "")
+            team2 = str(camp2.get("team_id") or "")
+            if not team1 or not team2:
+                continue
+            try:
+                status_code = int(match.get("status") or 0)
+                score1 = int(camp1.get("score") or 0)
+                score2 = int(camp2.get("score") or 0)
+            except (TypeError, ValueError):
+                status_code, score1, score2 = 0, 0, 0
+            if status_code == 2:
+                status = "finished"
+                if bool(camp1.get("is_win")):
+                    winner = 1
+                elif bool(camp2.get("is_win")):
+                    winner = 2
+                elif score1 != score2:
+                    winner = 1 if score1 > score2 else 2
+                else:
+                    winner = 0
+            else:
+                status = "live" if status_code == 1 else "scheduled"
+                winner = 0
+            rows.append(
+                {
+                    "id": str(match.get("match_id") or ""),
+                    "cc": str(match.get("cc_match_id") or ""),
+                    "season": season_id,
+                    "date": str(match.get("start_time") or "")[:16],
+                    "stage": str(match.get("match_stage_desc") or ""),
+                    "stageKey": str(match.get("match_stage_name") or ""),
+                    "bo": int(match.get("bo") or 0),
+                    "t1": team1,
+                    "t2": team2,
+                    "s1": score1,
+                    "s2": score2,
+                    "w": winner,
+                    "status": status,
+                    "venue": str(match.get("match_address") or ""),
+                }
+            )
+    rows.sort(key=lambda row: (row["date"], row["id"]))
+    return rows
 
 
 def compute_snapshot(
@@ -1280,6 +1383,7 @@ def compute_snapshot(
     hero_by_id = {hero["id"]: hero for hero in roster}
     team_index: dict[str, dict[str, Any]] = {}
     season_meta: dict[str, dict[str, Any]] = {}
+    schedule = build_schedule(seasons, base)
 
     for season_id in sorted(seasons, key=lambda key: seasons[key]["order"]):
         season = seasons[season_id]
@@ -1309,6 +1413,7 @@ def compute_snapshot(
             "series": len(series_rows),
             "teams": len(teams_payload),
             "battleRecords": len(battle_rows),
+            "schedule": sum(1 for row in schedule if row["season"] == season_id),
             "order": season["order"],
         }
 
@@ -1486,6 +1591,23 @@ def compute_snapshot(
                     {**tts, "key": "tts", "name": "淘汰赛"},
                 ],
                 "groups": lts.get("groups", []),
+            }
+        elif season_id == "KPL2027S1":
+            regular = derive_standings(
+                season_id,
+                season,
+                season_series,
+                team_index,
+                stage_contains="常规赛",
+                stage_label="常规赛",
+                group_name="常规赛总榜",
+                note="2027 春季赛尚未开赛；官方赛程已同步，首周比赛结束后自动生成积分榜和 BP 数据。",
+            )
+            standings[season_id] = {
+                **regular,
+                "stage": "常规赛",
+                "stages": [{**regular, "key": "cgs", "name": "常规赛"}],
+                "groups": regular.get("groups", []),
             }
         else:
             regular = derive_standings(
@@ -1695,7 +1817,8 @@ def compute_snapshot(
             "sourceNote": (
                 "赛程、BP、英雄 Ban/Pick 与战队数据来自腾讯王者荣耀赛事官方接口"
                 "（prod.comp.smoba.qq.com，与王者营地赛事数据同源）；"
-                "年度总决赛积分榜来自 KPL 官方赛事页 AMS 图表，夏季赛积分由官方赛程汇总。"
+                "年度总决赛积分榜来自 KPL 官方赛事页 AMS 图表，夏季赛积分由官方赛程汇总；"
+                "2027 春季赛已同步官方常规赛第一轮赛程，战队/英雄统计将在开赛后自动补齐。"
                 "本工具为本地分析工具，非官方客户端。"
             ),
             "sourceUrls": [
@@ -1710,6 +1833,7 @@ def compute_snapshot(
             "combinedLabel": "两赛季合计",
             "totalSeries": total_series,
             "totalBattles": total_battles,
+            "totalSchedule": len(schedule),
             "playerHeroRecords": len(player_heroes),
             "players": len(
                 {(row["teamId"], row["playerName"]) for row in player_heroes}
@@ -1719,6 +1843,7 @@ def compute_snapshot(
         "heroes": heroes,
         "teams": teams,
         "series": clean_series,
+        "schedule": schedule,
         "battles": clean_battles,
         "playerHeroes": player_heroes,
         "standings": standings,
@@ -1815,7 +1940,7 @@ def run_sync(force: bool = False) -> dict[str, Any]:
         raise RuntimeError("A sync task is already running")
     try:
         seasons = discover_leagues()
-        set_status(phase="discovering", message="已定位 2026 两个赛季")
+        set_status(phase="discovering", message=f"已定位 {len(seasons)} 个赛季")
 
         base: dict[str, dict[str, Any]] = {}
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:

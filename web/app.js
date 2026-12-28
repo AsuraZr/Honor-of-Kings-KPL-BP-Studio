@@ -7,8 +7,8 @@
 
   const ALL = 'ALL';
   const SEASONS = ['KPL2026S3', 'KPL2026S2'];
-  const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
-  const APP_VERSION = '1.4.8';
+  const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'schedule', 'source']);
+  const APP_VERSION = '1.5.0';
   const RUN_TOKEN = document.querySelector('meta[name="kpl-run"]')?.content || '';
   const ASSET_REVISION = RUN_TOKEN ? `${APP_VERSION}-${RUN_TOKEN}` : APP_VERSION;
   const GITHUB_OWNER = 'AsuraZr';
@@ -26,6 +26,22 @@
   const heroAlphaCompare = (a, b) => HERO_NAME_COLLATOR.compare(a.name, b.name) || a.id - b.id;
   const CHANGELOG_SEEN_KEY = 'kpl.changelogSeenVersion';
   const VERSION_HISTORY = [
+    {
+      version: '1.5.0',
+      date: '2026-12-29',
+      zh: [
+        '置顶栏下方换成“该我上场”通栏横幅视频，贴顶完整显示',
+        '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”',
+        '比赛模式界面改为白色主题，保留蓝/红/金强调色',
+        '新增2027 KPL 春季赛赛程：官方常规赛第一轮45场、18支战队'
+      ],
+      en: [
+        'Replaced the top banner video with the full-width "该我上场" banner attached below the fixed top bar',
+        'Updated the slogan in normal and match modes to "该我上场" with a whole-word colorful gradient',
+        'Changed the match-mode UI to a white theme while retaining blue/red/gold accents',
+        'Added the 2027 KPL Spring schedule: 45 official regular-season round-one matches across 18 teams'
+      ]
+    },
     {
       version: '1.4.8',
       date: '2026-12-05',
@@ -339,6 +355,17 @@
     '搭档图谱': 'Synergy Map',
     '战队战绩': 'Team Records',
     '数据源': 'Data Source',
+    '2027 赛程': '2027 Schedule',
+    '2027 KPL 春季赛': '2027 KPL Spring',
+    '2027 KPL 春季赛赛程': '2027 KPL Spring Schedule',
+    '已公布赛程': 'Published Matches',
+    '参赛战队': 'Teams',
+    '首场比赛': 'Opening Match',
+    '赛程截止': 'Schedule Through',
+    '未开赛': 'Upcoming',
+    '进行中': 'Live',
+    '已结束': 'Finished',
+    '官方赛程已同步': 'Official schedule synced',
     '分析赛季': 'Season',
     '2026 年度总决赛': '2026 Grand Finals',
     '2026 KPL 夏季赛': '2026 KPL Summer',
@@ -1023,7 +1050,9 @@
   function seasonLabel(key) {
     if (key === ALL) return '两赛季合计';
     const season = state.data?.meta?.seasons?.[key];
-    return season?.label || (key === 'KPL2026S3' ? '2026 年度总决赛' : '2026 KPL 夏季赛');
+    if (season?.label) return season.label;
+    if (key === 'KPL2027S1') return '2027 KPL 春季赛';
+    return key === 'KPL2026S3' ? '2026 年度总决赛' : '2026 KPL 夏季赛';
   }
   function seasonShort(key) {
     if (key === ALL) return '合计';
@@ -1040,11 +1069,11 @@
       const season = state.data?.meta?.seasons?.[key];
       const start = Date.parse(String(season?.startTime || '').replace(' ', 'T'));
       const end = Date.parse(String(season?.endTime || '').replace(' ', 'T'));
-      if (Number.isFinite(start) && Number.isFinite(end) && now >= start && now <= end) {
+      if (season?.battles > 0 && Number.isFinite(start) && Number.isFinite(end) && now >= start && now <= end) {
         return key;
       }
     }
-    return order[0] || SEASONS[0];
+    return order.find((key) => state.data?.meta?.seasons?.[key]?.battles > 0) || order[0] || SEASONS[0];
   }
 
   function isAll(value) {
@@ -2519,6 +2548,7 @@
     else if (state.view === 'heroes') renderHeroesPage(app);
     else if (state.view === 'pairs') renderPairsPage(app);
     else if (state.view === 'teams') renderTeamsPage(app);
+    else if (state.view === 'schedule') renderSchedulePage(app);
     else renderSourcePage(app);
     applyLanguage(document.body);
     renderLanguageToggle();
@@ -2606,6 +2636,7 @@
     });
     window.addEventListener('resize', () => {
       if (state.view === 'draft') syncDraftPoolHeight();
+      syncMatchHudHeight();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
@@ -3714,7 +3745,7 @@
         <div class="kbb-body">
           <div class="kbb-seats kbb-seats-blue">${renderPickSeats('blue')}</div>
           <div class="kbb-center">
-            ${complete || !state.matchMode ? `<span class="kbb-motto" aria-label="敢逐云霄志">${[...'敢逐云霄志'].map((char) => `<i>${char}</i>`).join('')}</span>` : ''}
+            ${complete || !state.matchMode ? `<span class="kbb-motto" aria-label="该我上场">${[...'该我上场'].map((char) => `<i>${char}</i>`).join('')}</span>` : ''}
             ${state.matchMode && !complete ? '<strong class="kbb-clock-num">—</strong>' : ''}
             <div class="kbb-phase">
               ${complete
@@ -4852,6 +4883,12 @@
     state.matchAutoBusy = false;
   }
 
+  function syncMatchHudHeight() {
+    const hud = $('#matchHud');
+    if (!hud || hud.hidden) return;
+    document.documentElement.style.setProperty('--match-hud-height', `${hud.getBoundingClientRect().height}px`);
+  }
+
   function renderMatchHud() {
     const hud = $('#matchHud');
     if (!hud) return;
@@ -4887,6 +4924,7 @@
       </div>
     </div>`;
     applyLanguage(hud);
+    syncMatchHudHeight();
   }
 
   function matchAudioApi() {
@@ -7163,6 +7201,105 @@
       ${content}
       ${extraHtml}
       <div class="table-note">${esc(stage.note || '')}${stage.view === 'bracket' ? ' 点击战队可查看详情。' : ' 胜-负为大场战绩，净胜分为小局净胜；点击战队可查看详情。'}</div>
+    </section>`;
+  }
+
+  function renderSchedulePage(app) {
+    const seasonKey = 'KPL2027S1';
+    const meta = state.data.meta?.seasons?.[seasonKey] || {};
+    const rows = (state.data.schedule || [])
+      .filter((row) => row.season === seasonKey)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.id).localeCompare(String(b.id)));
+    const teamIds = new Set(rows.flatMap((row) => [row.t1, row.t2]).filter(Boolean));
+    const first = rows[0];
+    const last = rows[rows.length - 1];
+    const dayKey = (value) => String(value || '').slice(0, 10);
+    const dayLabel = (value) => {
+      const date = new Date(`${dayKey(value)}T12:00:00`);
+      if (Number.isNaN(date.getTime())) return dayKey(value);
+      return `${date.getMonth() + 1}月${date.getDate()}日 · 周${'日一二三四五六'[date.getDay()]}`;
+    };
+    const dayList = [...new Set(rows.map((row) => dayKey(row.date)))];
+    const teamNameOf = (teamId) => state.teamMap.get(String(teamId))?.name || String(teamId || '—');
+    const teamBlock = (teamId, side) => {
+      const team = state.teamMap.get(String(teamId));
+      return `<div class="schedule-team ${side}">
+        ${team ? teamImage(team, 'schedule-team-logo', team.name) : '<span class="schedule-team-fallback">KPL</span>'}
+        <strong>${esc(teamNameOf(teamId))}</strong>
+      </div>`;
+    };
+    const matchCard = (row) => {
+      const finished = row.status === 'finished';
+      const live = row.status === 'live';
+      const hasScore = finished || live;
+      const statusLabel = finished ? '已结束' : live ? '进行中' : '未开赛';
+      return `<article class="schedule-match ${finished ? 'is-finished' : live ? 'is-live' : 'is-upcoming'}">
+        <div class="schedule-match-meta">
+          <b>${esc(String(row.date || '').slice(11, 16) || '时间待定')}</b>
+          <span>BO${num(row.bo)}</span>
+          <span>${esc(row.venue || '')}</span>
+        </div>
+        <div class="schedule-versus">
+          ${teamBlock(row.t1, 'blue')}
+          <div class="schedule-score ${hasScore ? '' : 'is-upcoming'}">
+            <b>${hasScore ? `${num(row.s1)} : ${num(row.s2)}` : 'VS'}</b>
+            ${hasScore ? '' : '<small>待开赛</small>'}
+          </div>
+          ${teamBlock(row.t2, 'red')}
+        </div>
+        <div class="schedule-match-foot">
+          <span class="schedule-status ${finished ? 'is-done' : live ? 'is-live' : ''}">${statusLabel}</span>
+          <span>${esc(row.stage || '')}</span>
+        </div>
+      </article>`;
+    };
+    const daysHtml = dayList.map((day, index) => {
+      const dayMatches = rows.filter((row) => dayKey(row.date) === day);
+      return `<article class="panel schedule-day">
+        <div class="schedule-day-head">
+          <div><span class="schedule-day-no">DAY ${String(index + 1).padStart(2, '0')}</span><strong>${esc(dayLabel(day))}</strong></div>
+          <span>${dayMatches.length} 场比赛</span>
+        </div>
+        <div class="schedule-matches">${dayMatches.map(matchCard).join('')}</div>
+      </article>`;
+    }).join('');
+    app.innerHTML = `<section class="page" id="schedulePage">
+      <div class="page-head">
+        <div>
+          <div class="page-kicker"><i></i><span>SPRING 2027 · OFFICIAL SCHEDULE</span></div>
+          <h1 class="page-title">2027 KPL <em>春季赛赛程</em></h1>
+          <p class="page-sub">${esc(meta.leagueName || '2027年KPL春季赛')} · 官方已公布 ${rows.length} 场常规赛第一轮赛程。当前尚未开赛，开赛后积分、英雄与战队数据自动更新。</p>
+        </div>
+        <div class="head-actions"><span class="tag green">官方赛程已同步</span><span class="tag gold">${esc(meta.short || '春季赛')} · 待开赛</span></div>
+      </div>
+      ${rows.length ? `<div class="kpi-grid schedule-kpis">
+        <div class="kpi-card" style="--kpi-color:var(--gold);--kpi-accent:rgba(232,185,104,.13)">
+          <div class="kpi-top"><span class="kpi-label">已公布赛程</span><span class="kpi-icon">${ICONS.calendar || ICONS.target}</span></div>
+          <div class="kpi-value">${num(rows.length)}<small>场</small></div>
+          <div class="kpi-note">常规赛第一轮 · ${dayList.length} 个比赛日</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:var(--blue);--kpi-accent:rgba(78,155,255,.12)">
+          <div class="kpi-top"><span class="kpi-label">参赛战队</span><span class="kpi-icon">${ICONS.users}</span></div>
+          <div class="kpi-value">${num(teamIds.size)}<small>支</small></div>
+          <div class="kpi-note">来自官方赛程 · 含新赛季新队</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:var(--green);--kpi-accent:rgba(61,220,151,.12)">
+          <div class="kpi-top"><span class="kpi-label">首场比赛</span><span class="kpi-icon">${ICONS.clock || ICONS.refresh}</span></div>
+          <div class="kpi-value schedule-kpi-date">${esc(formatDay(first?.date))}</div>
+          <div class="kpi-note">${esc(String(first?.date || '').slice(11, 16))} · ${esc(first ? teamNameOf(first.t1) : '')} vs ${esc(first ? teamNameOf(first.t2) : '')}</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color:var(--red);--kpi-accent:rgba(255,96,127,.12)">
+          <div class="kpi-top"><span class="kpi-label">赛程截止</span><span class="kpi-icon">${ICONS.flag || ICONS.target}</span></div>
+          <div class="kpi-value schedule-kpi-date">${esc(formatDay(last?.date))}</div>
+          <div class="kpi-note">已公布阶段：${esc(meta.short || '春季赛')} · 常规赛第一轮</div>
+        </div>
+      </div>
+      <div class="schedule-notice">
+        <span class="schedule-notice-mark">i</span>
+        <div><b>数据说明</b>：腾讯王者荣耀官方赛事中台当前只公布了常规赛第一轮 ${rows.length} 场（${esc(formatDay(first?.date))} 至 ${esc(formatDay(last?.date))}），全部为未开赛。官方英雄/战队结算接口返回“数据更新中”，首周比赛结束后再次同步即可自动补齐战绩、积分与 BP 统计。</div>
+      </div>
+      <div class="schedule-list">${daysHtml}</div>
+      <div class="schedule-source">数据来源：腾讯王者荣耀官方赛事中台 · league_id ${esc(meta.leagueId || '20260005')} · 同步时间 ${esc(formatStamp(meta.generatedAt || state.data.meta.generatedAt))}</div>` : '<div class="coach-empty">2027 春季赛赛程同步中，请稍后点击刷新。</div>'}
     </section>`;
   }
 

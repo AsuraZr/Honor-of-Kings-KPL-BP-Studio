@@ -563,7 +563,7 @@ def auto_sync_loop(stop_event: threading.Event) -> None:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "KPLBPStudio/1.4.8"
+    server_version = "KPLBPStudio/1.5.0"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Keep the console clean; only log API errors and non-static failures.
@@ -632,7 +632,7 @@ class Handler(BaseHTTPRequestHandler):
             text = body.decode("utf-8")
             text = text.replace("<head>", f'<head><meta name="kpl-run" content="{RUN_TOKEN}">', 1)
             text = re.sub(
-                r'(?:app\.js|styles\.css)\?v=[0-9.]+',
+                r'(?:app\.js|styles\.css|banner260116(?:-poster\.jpg|\.mp4))\?v=[0-9.]+',
                 lambda match: f"{match.group(0)}&run={RUN_TOKEN}",
                 text,
             )
@@ -677,7 +677,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "app": "KPL-BP-Studio",
-                    "version": "1.4.8",
+                    "version": "1.5.0",
                     "autoSyncSeconds": AUTO_SYNC_SECONDS,
                     "dataDir": str(DATA_DIR),
                     "source": "腾讯王者荣耀官方赛事中台（与王者营地赛事数据同源）",
