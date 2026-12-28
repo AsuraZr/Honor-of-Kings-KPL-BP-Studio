@@ -4281,9 +4281,9 @@ body.match-mode .match-center-column > #phasePanel .kbb-motto {
     linear-gradient(102deg, #e8f9fd 0%, #c9effd 24%, #a5d9fc 48%, #b5d1f5 61%, #d9c8df 74%, #efc6c6 86%, #fddeb3 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.25px #294980;
+  -webkit-text-stroke: 0;
   text-shadow: none !important;
-  filter: drop-shadow(1px 1px 0 rgba(26,52,107,.8)) drop-shadow(0 3px 0 #203b70) drop-shadow(0 5px 8px rgba(28,59,125,.28));
+  filter: drop-shadow(0 3px 0 #203b70) drop-shadow(0 5px 8px rgba(28,59,125,.28));
 }
 .kbb-motto i { font-style: normal; }
 
