@@ -4299,6 +4299,11 @@ body.match-mode .match-center-column > #phasePanel .kbb-motto {
    v1.5.0 · 2027 春季赛官方赛程
    ========================================================= */
 .schedule-kpi-date { font-size: clamp(23px, 2.1vw, 30px); letter-spacing: -.02em; }
+.schedule-board { margin-bottom: 14px; padding: 14px 16px 16px; }
+.schedule-board-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 11px; }
+.schedule-board-head h3 { margin: 3px 0 4px; font-size: 18px; font-weight: 800; }
+.schedule-board-head p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.schedule-board-tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
 .schedule-notice {
   display: flex; align-items: flex-start; gap: 10px;
   margin-bottom: 14px; padding: 11px 14px;

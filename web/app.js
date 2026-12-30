@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    KPL BP Studio — application
    Single-page, dependency-free client for the local data server.
    ========================================================= */
@@ -8,7 +8,7 @@
   const ALL = 'ALL';
   const SEASONS = ['KPL2027S1', 'KPL2026S3', 'KPL2026S2'];
   const DEFAULT_SEASON = 'KPL2026S3';
-  const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'schedule', 'source']);
+  const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'source']);
   const APP_VERSION = '1.5.0';
   const RUN_TOKEN = document.querySelector('meta[name="kpl-run"]')?.content || '';
   const ASSET_REVISION = RUN_TOKEN ? `${APP_VERSION}-${RUN_TOKEN}` : APP_VERSION;
@@ -31,7 +31,7 @@
       version: '1.5.0',
       date: '2026-12-30',
       zh: [
-        '顶部赛季栏在2026年度总决赛左侧新增“2027 KPL 春季赛”，点击直达官方45场赛程；“两赛季合计”改为“三赛季合计”，英雄与战队统计扩为三季',
+        '顶部赛季栏在2026年度总决赛左侧新增“2027 KPL 春季赛”，点击进入战队战绩页的18队初始积分榜与官方45场赛程；“两赛季合计”改为“三赛季合计”，英雄与战队统计扩为三季',
         '置顶栏下方换成“该我上场”通栏横幅视频，贴顶完整显示',
         '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”，配色取自视频，改用紧贴放大的方正粗黑宋简体（常规字重 + 整词斜切 10°）',
         '比赛模式界面改为白色主题，保留蓝/红/金强调色',
@@ -39,7 +39,7 @@
         '修复比赛模式 BP 点击英雄后回顶位置：回到海报区顶部，不再回到横幅视频顶部'
       ],
       en: [
-        'Added the 2027 KPL Spring season button to the left of the 2026 Grand Finals tab; clicking it opens the 45-match official schedule, and the two-season combined label is now Three Seasons Combined across hero and team statistics',
+        'Added the 2027 KPL Spring season button to the left of the 2026 Grand Finals tab; it opens the 18-team initial standings and official 45-match schedule inside Team Records, with the combined label and hero/team tables expanded to three seasons',
         'Replaced the top banner video with the full-width "该我上场" banner attached below the fixed top bar',
         'Updated the slogan in normal and match modes to "该我上场" with the video-sampled gradient, a tight enlarged FZ CuHeiSong face (regular weight + whole-word 10° skew) and a deep-blue shadow',
         'Changed the match-mode UI to a white theme while retaining blue/red/gold accents',
@@ -2513,12 +2513,6 @@
     const next = VIEWS.has(view) ? view : 'draft';
     if (state.view === next) return;
     state.view = next;
-    if (next === 'schedule') {
-      state.season = 'KPL2027S1';
-      state.standingsSeason = 'KPL2027S1';
-      state.standingsStage = 'cgs';
-      saveDrafts();
-    }
     try {
       history.replaceState(null, '', `#${next}`);
     } catch (_) {
@@ -2541,11 +2535,8 @@
     // season button opens the schedule view directly; picking another season
     // returns to the BP workbench.
     if (season === 'KPL2027S1') {
-      state.view = 'schedule';
-      try { history.replaceState(null, '', '#schedule'); } catch (_) { window.location.hash = 'schedule'; }
-    } else if (state.view === 'schedule') {
-      state.view = 'draft';
-      try { history.replaceState(null, '', '#draft'); } catch (_) { window.location.hash = 'draft'; }
+      state.view = 'teams';
+      try { history.replaceState(null, '', '#teams'); } catch (_) { window.location.hash = 'teams'; }
     }
     saveDrafts();
     updateChrome();
@@ -2569,7 +2560,6 @@
     else if (state.view === 'heroes') renderHeroesPage(app);
     else if (state.view === 'pairs') renderPairsPage(app);
     else if (state.view === 'teams') renderTeamsPage(app);
-    else if (state.view === 'schedule') renderSchedulePage(app);
     else renderSourcePage(app);
     applyLanguage(document.body);
     renderLanguageToggle();
@@ -2686,11 +2676,6 @@
     state.matchMode = false; // 每次启动默认进入普通 BP 界面
     // 没有显式 hash 时始终从普通 BP 工作台开始，而不是上次浏览的数据页。
     if (!parseHash()) state.view = 'draft';
-    if (state.view === 'schedule') {
-      state.season = 'KPL2027S1';
-      state.standingsSeason = 'KPL2027S1';
-      state.standingsStage = 'cgs';
-    }
     bindGlobalUI();
     const versionLabel = $('#appVersion');
     if (versionLabel) versionLabel.textContent = `v${APP_VERSION}`;
@@ -7159,9 +7144,36 @@
       <b>${esc(item.name || item.stage || item.key)}</b>
       <small>${item.source === 'official' ? '官方' : '汇总'}</small>
     </button>`).join('');
+    const springPlaceholder = state.standingsSeason === 'KPL2027S1';
+    const springTeamIds = [...new Set(
+      (state.data.schedule || [])
+        .filter((row) => row.season === 'KPL2027S1')
+        .flatMap((row) => [String(row.t1), String(row.t2)])
+    )];
+    const springZeroRows = springTeamIds
+      .map((teamId) => state.teamMap.get(teamId))
+      .filter(Boolean)
+      .sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
+      .map((team, index) => ({
+        teamId: team.id,
+        teamName: team.name,
+        short: team.short || '',
+        group: 'ALL',
+        groupName: '常规赛总榜',
+        seriesWins: 0,
+        seriesLosses: 0,
+        seriesPlayed: 0,
+        gameWins: 0,
+        gameLosses: 0,
+        netPoints: 0,
+        points: 0,
+        winRate: null,
+        rank: index + 1
+      }));
     const groups = (stage.groups || []).map((group) => {
-      const rowCount = (group.rows || []).length;
-      const rows = (group.rows || []).map((row) => {
+      const groupRows = (group.rows && group.rows.length) ? group.rows : (springPlaceholder ? springZeroRows : []);
+      const rowCount = groupRows.length;
+      const rows = groupRows.map((row) => {
         const team = state.teamMap.get(String(row.teamId));
         const net = Number(row.netPoints || 0);
         const status = stage.source === 'official' ? standingsStatus(group.key, row.rank) : '';
@@ -7239,7 +7251,7 @@
     </section>`;
   }
 
-  function renderSchedulePage(app) {
+  function renderSpringScheduleBlock() {
     const seasonKey = 'KPL2027S1';
     const meta = state.data.meta?.seasons?.[seasonKey] || {};
     const rows = (state.data.schedule || [])
@@ -7298,51 +7310,36 @@
         <div class="schedule-matches">${dayMatches.map(matchCard).join('')}</div>
       </article>`;
     }).join('');
-    app.innerHTML = `<section class="page" id="schedulePage">
-      <div class="page-head">
+    if (!rows.length) return '<div class="coach-empty">2027 春季赛赛程同步中，请稍后点击刷新。</div>';
+    return `<section class="panel schedule-board" id="springSchedule">
+      <div class="schedule-board-head">
         <div>
-          <div class="page-kicker"><i></i><span>SPRING 2027 · OFFICIAL SCHEDULE</span></div>
-          <h1 class="page-title">2027 KPL <em>春季赛赛程</em></h1>
-          <p class="page-sub">${esc(meta.leagueName || '2027年KPL春季赛')} · 官方已公布 ${rows.length} 场常规赛第一轮赛程。当前尚未开赛，开赛后积分、英雄与战队数据自动更新。</p>
+          <div class="eyebrow">SPRING 2027 · OFFICIAL SCHEDULE</div>
+          <h3>2027 KPL 春季赛赛程</h3>
+          <p>${esc(meta.leagueName || '2027年KPL春季赛')} · 官方已公布 ${rows.length} 场常规赛第一轮赛程。当前尚未开赛，开赛后积分、英雄与战队数据自动更新。</p>
         </div>
-        <div class="head-actions"><span class="tag green">官方赛程已同步</span><span class="tag gold">${esc(meta.short || '春季赛')} · 待开赛</span></div>
-      </div>
-      ${rows.length ? `<div class="kpi-grid schedule-kpis">
-        <div class="kpi-card" style="--kpi-color:var(--gold);--kpi-accent:rgba(232,185,104,.13)">
-          <div class="kpi-top"><span class="kpi-label">已公布赛程</span><span class="kpi-icon">${ICONS.calendar || ICONS.target}</span></div>
-          <div class="kpi-value">${num(rows.length)}<small>场</small></div>
-          <div class="kpi-note">常规赛第一轮 · ${dayList.length} 个比赛日</div>
-        </div>
-        <div class="kpi-card" style="--kpi-color:var(--blue);--kpi-accent:rgba(78,155,255,.12)">
-          <div class="kpi-top"><span class="kpi-label">参赛战队</span><span class="kpi-icon">${ICONS.users}</span></div>
-          <div class="kpi-value">${num(teamIds.size)}<small>支</small></div>
-          <div class="kpi-note">来自官方赛程 · 含新赛季新队</div>
-        </div>
-        <div class="kpi-card" style="--kpi-color:var(--green);--kpi-accent:rgba(61,220,151,.12)">
-          <div class="kpi-top"><span class="kpi-label">首场比赛</span><span class="kpi-icon">${ICONS.clock || ICONS.refresh}</span></div>
-          <div class="kpi-value schedule-kpi-date">${esc(formatDay(first?.date))}</div>
-          <div class="kpi-note">${esc(String(first?.date || '').slice(11, 16))} · ${esc(first ? teamNameOf(first.t1) : '')} vs ${esc(first ? teamNameOf(first.t2) : '')}</div>
-        </div>
-        <div class="kpi-card" style="--kpi-color:var(--red);--kpi-accent:rgba(255,96,127,.12)">
-          <div class="kpi-top"><span class="kpi-label">赛程截止</span><span class="kpi-icon">${ICONS.flag || ICONS.target}</span></div>
-          <div class="kpi-value schedule-kpi-date">${esc(formatDay(last?.date))}</div>
-          <div class="kpi-note">已公布阶段：${esc(meta.short || '春季赛')} · 常规赛第一轮</div>
-        </div>
+        <div class="schedule-board-tags"><span class="tag green">官方赛程已同步</span><span class="tag gold">${esc(meta.short || '春季赛')} · 待开赛</span></div>
       </div>
       <div class="schedule-notice">
         <span class="schedule-notice-mark">i</span>
         <div><b>数据说明</b>：腾讯王者荣耀官方赛事中台当前只公布了常规赛第一轮 ${rows.length} 场（${esc(formatDay(first?.date))} 至 ${esc(formatDay(last?.date))}），全部为未开赛。官方英雄/战队结算接口返回“数据更新中”，首周比赛结束后再次同步即可自动补齐战绩、积分与 BP 统计。</div>
       </div>
       <div class="schedule-list">${daysHtml}</div>
-      <div class="schedule-source">数据来源：腾讯王者荣耀官方赛事中台 · league_id ${esc(meta.leagueId || '20260005')} · 同步时间 ${esc(formatStamp(meta.generatedAt || state.data.meta.generatedAt))}</div>` : '<div class="coach-empty">2027 春季赛赛程同步中，请稍后点击刷新。</div>'}
+      <div class="schedule-source">数据来源：腾讯王者荣耀官方赛事中台 · league_id ${esc(meta.leagueId || '20260005')} · 同步时间 ${esc(formatStamp(meta.generatedAt || state.data.meta.generatedAt))}</div>
     </section>`;
   }
 
   function renderTeamsPage(app) {
     const season = state.season;
     const meta = season === ALL ? state.data.meta : state.data.meta.seasons[season];
+    const springParticipants = new Set(
+      (state.data.schedule || [])
+        .filter((row) => row.season === 'KPL2027S1')
+        .flatMap((row) => [String(row.t1), String(row.t2)])
+    );
     const teams = state.data.teams.filter((team) => {
       const stats = teamStat(team, season);
+      if (season === 'KPL2027S1') return Boolean(stats) && springParticipants.has(String(team.id));
       return stats && stats.games.played > 0;
     });
     const sortedTeams = [...teams].sort((a, b) => {
@@ -7358,6 +7355,10 @@
     const scopeLabel = season === ALL ? '三赛季' : seasonShort(season);
     const totalSeries = season === ALL ? state.data.meta.totalSeries : meta.series;
     const totalGames = season === ALL ? state.data.meta.totalBattles : meta.battles;
+    const springOnly = season === 'KPL2027S1';
+    const springRows = springOnly ? (state.data.schedule || []).filter((row) => row.season === 'KPL2027S1') : [];
+    const springFirst = springRows[0];
+    const springDayCount = new Set(springRows.map((row) => String(row.date || '').slice(0, 10))).size;
 
     app.innerHTML = `
       <section class="page" id="teamsPage">
@@ -7374,26 +7375,28 @@
           <div class="kpi-card" style="--kpi-color:var(--gold);--kpi-accent:rgba(232,185,104,.13)">
             <div class="kpi-top"><span class="kpi-label">参赛战队</span><span class="kpi-icon">${ICONS.users}</span></div>
             <div class="kpi-value">${teams.length}<small>支</small></div>
-            <div class="kpi-note">在 <b>${esc(scopeLabel)}</b> 有出场记录</div>
+            <div class="kpi-note">${springOnly ? '来自官方赛程 · 含新队常山UUG、桐乡情久' : `在 <b>${esc(scopeLabel)}</b> 有出场记录`}</div>
           </div>
           <div class="kpi-card" style="--kpi-color:var(--blue);--kpi-accent:rgba(78,155,255,.12)">
-            <div class="kpi-top"><span class="kpi-label">完成系列赛</span><span class="kpi-icon">${ICONS.trophy}</span></div>
-            <div class="kpi-value">${num(totalSeries)}<small>场</small></div>
-            <div class="kpi-note">含常规赛、季后赛与决赛</div>
+            <div class="kpi-top"><span class="kpi-label">${springOnly ? '已公布赛程' : '完成系列赛'}</span><span class="kpi-icon">${ICONS.trophy}</span></div>
+            <div class="kpi-value">${num(springOnly ? springRows.length : totalSeries)}<small>场</small></div>
+            <div class="kpi-note">${springOnly ? `常规赛第一轮 · ${springDayCount} 个比赛日` : '含常规赛、季后赛与决赛'}</div>
           </div>
           <div class="kpi-card" style="--kpi-color:var(--green);--kpi-accent:rgba(61,220,151,.12)">
-            <div class="kpi-top"><span class="kpi-label">完成小局</span><span class="kpi-icon">${ICONS.target}</span></div>
-            <div class="kpi-value">${num(totalGames)}<small>局</small></div>
-            <div class="kpi-note">BP 记录覆盖 <b>${num(meta?.battleRecords || totalGames)}</b> 局</div>
+            <div class="kpi-top"><span class="kpi-label">${springOnly ? '首场比赛' : '完成小局'}</span><span class="kpi-icon">${ICONS.target}</span></div>
+            <div class="kpi-value">${springOnly ? esc(formatDay(springFirst?.date)) : num(totalGames)}${springOnly ? '' : '<small>局</small>'}</div>
+            <div class="kpi-note">${springOnly ? `${esc(String(springFirst?.date || '').slice(11, 16))} · ${esc(teamName(springFirst?.t1))} vs ${esc(teamName(springFirst?.t2))}` : `BP 记录覆盖 <b>${num(meta?.battleRecords || totalGames)}</b> 局`}</div>
           </div>
           <div class="kpi-card" style="--kpi-color:var(--red);--kpi-accent:rgba(255,96,127,.12)">
-            <div class="kpi-top"><span class="kpi-label">系列赛胜率最高</span><span class="kpi-icon">${ICONS.trophy}</span></div>
-            <div class="kpi-value">${best ? pct(best.rate) : '—'}</div>
-            <div class="kpi-note"><b>${esc(best?.team.name || '—')}</b> · ${best ? record(best.stats.series.wins, best.stats.series.losses) : '—'}</div>
+            <div class="kpi-top"><span class="kpi-label">${springOnly ? '当前阶段' : '系列赛胜率最高'}</span><span class="kpi-icon">${ICONS.trophy}</span></div>
+            <div class="kpi-value">${springOnly ? '待开赛' : (best ? pct(best.rate) : '—')}</div>
+            <div class="kpi-note">${springOnly ? `官方赛程已同步 · ${esc(formatDay(springRows[springRows.length - 1]?.date))} 截止` : `<b>${esc(best?.team.name || '—')}</b> · ${best ? record(best.stats.series.wins, best.stats.series.losses) : '—'}`}</div>
           </div>
         </div>
 
         ${renderStandingsPanel()}
+
+        ${season === 'KPL2027S1' ? renderSpringScheduleBlock() : ''}
 
         <section class="panel table-panel">
           <div class="table-toolbar">

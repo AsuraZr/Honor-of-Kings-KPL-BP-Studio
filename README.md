@@ -26,7 +26,7 @@
 
 **版本：v1.5.0**
 
-- 最新更新：v1.5.0 置顶栏换成“该我上场”横幅视频；普通/比赛模式改成视频同色渐变“该我上场”（紧贴放大的方正粗黑宋简体，常规字重+整词斜切10°）；比赛模式改为白色主题；新增 2027 KPL 春季赛官方赛程（常规赛第一轮 45 场、18 支战队）。
+- 最新更新：v1.5.0 置顶栏换成“该我上场”横幅视频；普通/比赛模式改成视频同色渐变“该我上场”（紧贴放大的方正粗黑宋简体，常规字重+整词斜切10°）；比赛模式改为白色主题；新增 2027 KPL 春季赛官方赛程（常规赛第一轮 45 场、18 支战队），并在“战队战绩”页提供18队积分榜与赛程。
 - GitHub 仓库：<https://github.com/AsuraZr/Honor-of-Kings-KPL-BP-Studio>
 - KPL 官方直播：<https://kpl.qq.com/>
 - 软件顶部“检查更新”会读取 GitHub 最新 Release；如无法更新，请点击备用链接：<https://www.bilibili.com/video/BV1bsn26NEDN/?spm_id_from=333.1387.homepage.video_card.click&vd_source=e1276fab5b80acf4751c3ea7650850a1>
