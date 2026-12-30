@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    KPL BP Studio — application
    Single-page, dependency-free client for the local data server.
    ========================================================= */
@@ -31,20 +31,22 @@
       version: '1.5.0',
       date: '2026-12-30',
       zh: [
-        '顶部赛季栏在2026年度总决赛左侧新增“2027 KPL 春季赛”，点击进入战队战绩页的18队初始积分榜与官方45场赛程；“两赛季合计”改为“三赛季合计”，英雄与战队统计扩为三季',
+        '顶部赛季栏在2026年度总决赛左侧新增“2027 KPL 春季赛”；切换赛季不跳页，在战队战绩页选中2027可查看18队初始积分榜与官方45场赛程；“两赛季合计”改为“三赛季合计”，英雄与战队统计扩为三季',
         '置顶栏下方换成“该我上场”通栏横幅视频，贴顶完整显示',
         '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”，配色取自视频，改用紧贴放大的方正粗黑宋简体（常规字重 + 整词斜切 10°）',
         '比赛模式界面改为白色主题，保留蓝/红/金强调色',
         '新增2027 KPL 春季赛赛程：官方常规赛第一轮45场、18支战队',
-        '修复比赛模式 BP 点击英雄后回顶位置：回到海报区顶部，不再回到横幅视频顶部'
+        '修复比赛模式 BP 点击英雄后回顶位置：回到海报区顶部，不再回到横幅视频顶部',
+        '数据源页面不再显示赛季选择条'
       ],
       en: [
-        'Added the 2027 KPL Spring season button to the left of the 2026 Grand Finals tab; it opens the 18-team initial standings and official 45-match schedule inside Team Records, with the combined label and hero/team tables expanded to three seasons',
+        'Added the 2027 KPL Spring season button to the left of the 2026 Grand Finals tab. Switching seasons no longer changes the current page; Team Records with 2027 selected shows the 18-team initial standings and official 45-match schedule. The combined label and hero/team tables now cover three seasons',
         'Replaced the top banner video with the full-width "该我上场" banner attached below the fixed top bar',
         'Updated the slogan in normal and match modes to "该我上场" with the video-sampled gradient, a tight enlarged FZ CuHeiSong face (regular weight + whole-word 10° skew) and a deep-blue shadow',
         'Changed the match-mode UI to a white theme while retaining blue/red/gold accents',
         'Added the 2027 KPL Spring schedule: 45 official regular-season round-one matches across 18 teams',
-        'Fixed the match-mode scroll target after a BP hero click: it now returns to the poster area instead of the banner video top'
+        'Fixed the match-mode scroll target after a BP hero click: it now returns to the poster area instead of the banner video top',
+        'The Data Source page no longer shows the season selector strip'
       ]
     },
     {
@@ -2230,6 +2232,9 @@
   function updateChrome() {
     updateNav();
     updateSeasonTabs();
+    // 数据源页与赛季筛选无关，进入时隐藏整条赛季栏。
+    const seasonStrip = $('#seasonStrip');
+    if (seasonStrip) seasonStrip.hidden = state.view === 'source';
     const meta = state.data?.meta;
     const status = state.status || {};
     const running = state.refreshing || status.syncRunning || status.state === 'running';
@@ -2531,13 +2536,9 @@
       state.standingsStage = season === 'KPL2026S3' ? 'lts' : 'cgs';
     }
     ensurePairDefaults();
-    // 2027 Spring is announced but has no finished games yet. Selecting its
-    // season button opens the schedule view directly; picking another season
-    // returns to the BP workbench.
-    if (season === 'KPL2027S1') {
-      state.view = 'teams';
-      try { history.replaceState(null, '', '#teams'); } catch (_) { window.location.hash = 'teams'; }
-    }
+    // Selecting a season only changes the active filter; it must never move
+    // the user away from the page they are currently on. The 2027 schedule
+    // lives inside 战队战绩 when that season is selected there.
     saveDrafts();
     updateChrome();
     render();

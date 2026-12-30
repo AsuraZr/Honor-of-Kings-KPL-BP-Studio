@@ -4304,6 +4304,7 @@ body.match-mode .match-center-column > #phasePanel .kbb-motto {
 .schedule-board-head h3 { margin: 3px 0 4px; font-size: 18px; font-weight: 800; }
 .schedule-board-head p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .schedule-board-tags { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+#seasonStrip[hidden] { display: none !important; }
 .schedule-notice {
   display: flex; align-items: flex-start; gap: 10px;
   margin-bottom: 14px; padding: 11px 14px;
