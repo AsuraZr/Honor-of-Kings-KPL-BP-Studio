@@ -6,7 +6,8 @@
   'use strict';
 
   const ALL = 'ALL';
-  const SEASONS = ['KPL2026S3', 'KPL2026S2'];
+  const SEASONS = ['KPL2027S1', 'KPL2026S3', 'KPL2026S2'];
+  const DEFAULT_SEASON = 'KPL2026S3';
   const VIEWS = new Set(['draft', 'heroes', 'pairs', 'teams', 'schedule', 'source']);
   const APP_VERSION = '1.5.0';
   const RUN_TOKEN = document.querySelector('meta[name="kpl-run"]')?.content || '';
@@ -28,8 +29,9 @@
   const VERSION_HISTORY = [
     {
       version: '1.5.0',
-      date: '2026-12-29',
+      date: '2026-12-30',
       zh: [
+        '顶部赛季栏在2026年度总决赛左侧新增“2027 KPL 春季赛”，点击直达官方45场赛程；“两赛季合计”改为“三赛季合计”，英雄与战队统计扩为三季',
         '置顶栏下方换成“该我上场”通栏横幅视频，贴顶完整显示',
         '普通模式与比赛模式的字样改为整词彩色渐变“该我上场”，配色取自视频，改用紧贴放大的方正粗黑宋简体（常规字重 + 整词斜切 10°）',
         '比赛模式界面改为白色主题，保留蓝/红/金强调色',
@@ -37,6 +39,7 @@
         '修复比赛模式 BP 点击英雄后回顶位置：回到海报区顶部，不再回到横幅视频顶部'
       ],
       en: [
+        'Added the 2027 KPL Spring season button to the left of the 2026 Grand Finals tab; clicking it opens the 45-match official schedule, and the two-season combined label is now Three Seasons Combined across hero and team statistics',
         'Replaced the top banner video with the full-width "该我上场" banner attached below the fixed top bar',
         'Updated the slogan in normal and match modes to "该我上场" with the video-sampled gradient, a tight enlarged FZ CuHeiSong face (regular weight + whole-word 10° skew) and a deep-blue shadow',
         'Changed the match-mode UI to a white theme while retaining blue/red/gold accents',
@@ -371,7 +374,7 @@
     '分析赛季': 'Season',
     '2026 年度总决赛': '2026 Grand Finals',
     '2026 KPL 夏季赛': '2026 KPL Summer',
-    '两赛季合计': 'Two Seasons Combined',
+    '三赛季合计': 'Three Seasons Combined',
     '数据在线': 'Live',
     '连接数据中': 'Connecting',
     '同步中': 'Syncing',
@@ -433,7 +436,7 @@
     '教练席建议': 'Coach Suggestions',
     'BP 位概率': 'BP Slot Probability',
     '本赛季': 'This Season',
-    '两赛季合并': 'Two Seasons',
+    '三赛季合并': 'Three Seasons',
     '同位置封锁': 'Same-role locked',
     '已封锁/已选': 'Locked/Picked',
     '封锁后剩余英雄 BP 率': 'Remaining Hero BP Rate',
@@ -580,7 +583,7 @@
     '全 KPL · 所选赛季': 'All KPL · selected season',
     '组 ·': 'pairs ·',
     '本队队史 · 当前赛季': 'Team history · current season',
-    '本队队史 · 两赛季': 'Team history · two seasons',
+    '本队队史 · 三赛季': 'Team history · three seasons',
     '尚未选择英雄': 'No hero selected',
     '搭档': 'Synergy',
     '摸鱼の修酱': 'MoYu XiuJiang',
@@ -952,7 +955,7 @@
     matchMusicUrls: { global: '', peak: '' },
     matchMusicNames: { global: '', peak: '' },
     matchPoolScrollKey: '',
-    season: SEASONS[0],
+    season: DEFAULT_SEASON,
     heroMap: new Map(),
     yuanliuIds: new Set(),
     teamMap: new Map(),
@@ -974,7 +977,7 @@
     heroTableFilter: { q: '', role: '全部', onlyPlayed: false },
     heroTableSort: { scope: 'total', metric: 'banRate', dir: 'desc' },
     heroTableTeam: ALL,
-    standingsSeason: SEASONS[0],
+    standingsSeason: DEFAULT_SEASON,
     standingsStage: 'lts',
     teamSort: { scope: 'total', type: 'series', dir: 'desc' },
     teamModal: null,
@@ -1050,7 +1053,7 @@
     return String(value).slice(5, 10);
   }
   function seasonLabel(key) {
-    if (key === ALL) return '两赛季合计';
+    if (key === ALL) return '三赛季合计';
     const season = state.data?.meta?.seasons?.[key];
     if (season?.label) return season.label;
     if (key === 'KPL2027S1') return '2027 KPL 春季赛';
@@ -1652,7 +1655,7 @@
     if (currentSideGames >= 5) {
       return {
         ctx: currentSide,
-        scope: season === ALL ? '两赛季' : '本赛季',
+        scope: season === ALL ? '三赛季' : '本赛季',
         sideGames: currentSideGames
       };
     }
@@ -1660,12 +1663,12 @@
     const combinedSide = combined?.byTeamSide?.[String(teamA)]?.[side] || null;
     const combinedSideGames = combinedSide?.games || 0;
     if (combinedSideGames) {
-      return { ctx: combinedSide, scope: '两赛季', sideGames: combinedSideGames };
+      return { ctx: combinedSide, scope: '三赛季', sideGames: combinedSideGames };
     }
     if (currentSideGames) {
       return {
         ctx: currentSide,
-        scope: season === ALL ? '两赛季' : '本赛季',
+        scope: season === ALL ? '三赛季' : '本赛季',
         sideGames: currentSideGames
       };
     }
@@ -1683,13 +1686,13 @@
     if (current?.globalGames) {
       return {
         ctx: current,
-        scope: season === ALL ? '两赛季' : '本赛季',
+        scope: season === ALL ? '三赛季' : '本赛季',
         games: current.globalGames
       };
     }
     const combined = getTeamSide(ALL, teamId, side);
     if (combined?.globalGames) {
-      return { ctx: combined, scope: '两赛季', games: combined.globalGames };
+      return { ctx: combined, scope: '三赛季', games: combined.globalGames };
     }
     return { ctx: null, scope: '', games: 0 };
   }
@@ -2510,6 +2513,12 @@
     const next = VIEWS.has(view) ? view : 'draft';
     if (state.view === next) return;
     state.view = next;
+    if (next === 'schedule') {
+      state.season = 'KPL2027S1';
+      state.standingsSeason = 'KPL2027S1';
+      state.standingsStage = 'cgs';
+      saveDrafts();
+    }
     try {
       history.replaceState(null, '', `#${next}`);
     } catch (_) {
@@ -2528,6 +2537,16 @@
       state.standingsStage = season === 'KPL2026S3' ? 'lts' : 'cgs';
     }
     ensurePairDefaults();
+    // 2027 Spring is announced but has no finished games yet. Selecting its
+    // season button opens the schedule view directly; picking another season
+    // returns to the BP workbench.
+    if (season === 'KPL2027S1') {
+      state.view = 'schedule';
+      try { history.replaceState(null, '', '#schedule'); } catch (_) { window.location.hash = 'schedule'; }
+    } else if (state.view === 'schedule') {
+      state.view = 'draft';
+      try { history.replaceState(null, '', '#draft'); } catch (_) { window.location.hash = 'draft'; }
+    }
     saveDrafts();
     updateChrome();
     render();
@@ -2667,6 +2686,11 @@
     state.matchMode = false; // 每次启动默认进入普通 BP 界面
     // 没有显式 hash 时始终从普通 BP 工作台开始，而不是上次浏览的数据页。
     if (!parseHash()) state.view = 'draft';
+    if (state.view === 'schedule') {
+      state.season = 'KPL2027S1';
+      state.standingsSeason = 'KPL2027S1';
+      state.standingsStage = 'cgs';
+    }
     bindGlobalUI();
     const versionLabel = $('#appVersion');
     if (versionLabel) versionLabel.textContent = `v${APP_VERSION}`;
@@ -4246,8 +4270,8 @@
       return `<button type="button" class="coach-prob-filter ${active ? 'is-active' : ''}" data-coach-slot-type="${type}" data-coach-slot-index="${slot}" ${disabled ? 'disabled' : ''}>${type === 'ban' ? 'B' : 'P'}${slot + 1}</button>`;
     }).join('');
     const scopes = series.season === ALL
-      ? [{ key: ALL, label: '两赛季合并' }]
-      : [{ key: series.season, label: '本赛季' }, { key: ALL, label: '两赛季合并' }];
+      ? [{ key: ALL, label: '三赛季合并' }]
+      : [{ key: series.season, label: '本赛季' }, { key: ALL, label: '三赛季合并' }];
     const scopeHtml = scopes.map(({ key, label }) => {
       const ctx = selectedGameNo === 'ALL'
         ? getH2HSideCtx(key, ownTeam, enemyTeam, selectedSide)
@@ -4749,7 +4773,7 @@
         </div>
         <div class="analysis-matchups is-three">
           <div class="analysis-matchup" title="所选赛季全 KPL 中，己方每个英雄对位对方每个英雄的历史总胜率；按对位样本局数加权">
-            <span>全 KPL · ${series.season === ALL ? '两赛季' : '所选赛季'}</span>
+            <span>全 KPL · ${series.season === ALL ? '三赛季' : '所选赛季'}</span>
             <b class="${rateClass(matchupAll.winRate)}">${matchupAll.winRate === null ? '—' : pct(matchupAll.winRate)}</b>
             <small>${matchupAll.pairs}/${matchupAll.totalPairs || 0} 组 · ${matchupAll.games} 局</small>
           </div>
@@ -4758,8 +4782,8 @@
             <b class="${rateClass(teamScopeReady ? matchupTeamCurrent.winRate : null)}">${!teamScopeReady || matchupTeamCurrent.winRate === null ? '—' : pct(matchupTeamCurrent.winRate)}</b>
             <small>${!teamScopeReady ? '未选择双方战队' : `${matchupTeamCurrent.pairs}/${matchupTeamCurrent.totalPairs || 0} 组 · ${matchupTeamCurrent.games} 局`}</small>
           </div>
-          <div class="analysis-matchup is-team" title="仅统计双方战队最近两个赛季（2026 年度总决赛 + 2026 夏季赛）交手时，己方每个英雄对阵对方五个位置英雄的历史胜率；按对位样本局数加权">
-            <span>本队队史 · 两赛季</span>
+          <div class="analysis-matchup is-team" title="仅统计双方战队最近三个赛季（2027 KPL 春季赛 + 2026 年度总决赛 + 2026 KPL 夏季赛）交手时，己方每个英雄对阵对方五个位置英雄的历史胜率；按对位样本局数加权">
+            <span>本队队史 · 三赛季</span>
             <b class="${rateClass(teamScopeReady ? matchupTeam.winRate : null)}">${!teamScopeReady || matchupTeam.winRate === null ? '—' : pct(matchupTeam.winRate)}</b>
             <small>${!teamScopeReady ? '未选择双方战队' : `${matchupTeam.pairs}/${matchupTeam.totalPairs || 0} 组 · ${matchupTeam.games} 局`}</small>
           </div>
@@ -6525,7 +6549,7 @@
     if (!winKing) winKing = bestHero('winRate', 10);
     if (!winKing) winKing = bestHero('winRate', 5);
     if (!winKing) winKing = bestHero('winRate', 1);
-    const scopeLabel = season === ALL ? '两赛季' : seasonShort(season);
+    const scopeLabel = season === ALL ? '三赛季' : seasonShort(season);
 
     app.innerHTML = `
       <section class="page" id="heroesPage">
@@ -6533,7 +6557,7 @@
           <div>
             <div class="page-kicker"><i></i><span>HERO INTELLIGENCE · ${esc(scopeLabel)}</span></div>
             <h1 class="page-title">英雄 <em>数据</em></h1>
-            <p class="page-sub">Ban 率、Pick 率与胜率全部按官方小局数据统计；两赛季合计按场次重新汇总，不做简单平均。</p>
+            <p class="page-sub">Ban 率、Pick 率与胜率全部按官方小局数据统计；三赛季合计按场次重新汇总，不做简单平均。</p>
           </div>
           <div class="head-actions">
             <button class="btn ghost" id="exportHeroCsv" type="button">${ICONS.download} 导出 CSV</button>
@@ -6586,13 +6610,12 @@
               <thead>
                 <tr class="group-row">
                   <th class="sticky-col">英雄</th>
-                  <th class="group ${season === 'KPL2026S3' ? 'current' : ''}" colspan="3">2026 年度总决赛</th>
-                  <th class="group ${season === 'KPL2026S2' ? 'current' : ''}" colspan="3">2026 KPL 夏季赛</th>
-                  <th class="group ${season === ALL ? 'current' : 'total'}" colspan="3">两赛季合计</th>
+                  ${SEASONS.map((key) => `<th class="group ${season === key ? 'current' : ''}" colspan="3">${esc(seasonLabel(key))}</th>`).join('')}
+                  <th class="group ${season === ALL ? 'current' : 'total'}" colspan="3">三赛季合计</th>
                 </tr>
                 <tr class="col-row">
                   <th class="sticky-col">分路 / 英雄</th>
-                  ${['KPL2026S3', 'KPL2026S2', 'total'].map((scope) => `
+                  ${[...SEASONS, 'total'].map((scope) => `
                     ${heroSortHeader('Ban 率', scope, 'banRate')}
                     ${heroSortHeader('Pick 率', scope, 'pickRate')}
                     ${heroSortHeader('胜率', scope, 'winRate')}
@@ -6695,12 +6718,11 @@
     tbody.innerHTML = rows.map((hero) => {
       const role = heroRoles(hero)[0];
       const cells = [
-        metricCell(heroStat(hero, 'KPL2026S3'), 'ban'),
-        metricCell(heroStat(hero, 'KPL2026S3'), 'pick'),
-        metricCell(heroStat(hero, 'KPL2026S3'), 'win'),
-        metricCell(heroStat(hero, 'KPL2026S2'), 'ban'),
-        metricCell(heroStat(hero, 'KPL2026S2'), 'pick'),
-        metricCell(heroStat(hero, 'KPL2026S2'), 'win'),
+        ...SEASONS.flatMap((scope) => [
+          metricCell(heroStat(hero, scope), 'ban'),
+          metricCell(heroStat(hero, scope), 'pick'),
+          metricCell(heroStat(hero, scope), 'win')
+        ]),
         metricCell(hero.total, 'ban'),
         metricCell(hero.total, 'pick'),
         metricCell(hero.total, 'win')
@@ -6709,33 +6731,35 @@
         <td class="sticky-col">
           <div class="hero-cell">
             <span class="hero-thumb">${heroImage(hero, '', hero.name)}</span>
-            <span class="hero-name-cell"><strong>${esc(hero.name)}</strong><small class="${roleClass(role)}" style="color:var(--role)" title="按 2026 两个赛季官方逐局实际分路统计">${esc(role)}</small></span>
+            <span class="hero-name-cell"><strong>${esc(hero.name)}</strong><small class="${roleClass(role)}" style="color:var(--role)" title="按三赛季官方逐局实际分路统计">${esc(role)}</small></span>
           </div>
         </td>
         ${cells}
       </tr>`;
-    }).join('') || '<tr><td colspan="10" style="text-align:center;padding:34px;color:var(--dim)">没有符合条件的英雄</td></tr>';
+    }).join('') || '<tr><td colspan="13" style="text-align:center;padding:34px;color:var(--dim)">没有符合条件的英雄</td></tr>';
   }
 
   function exportHeroCsv() {
     const rows = filteredHeroRows();
     const header = [
       '英雄', '分路',
-      'S3_Ban率', 'S3_Ban数', 'S3_Pick率', 'S3_Pick数', 'S3_胜率', 'S3_胜局',
-      'S2_Ban率', 'S2_Ban数', 'S2_Pick率', 'S2_Pick数', 'S2_胜率', 'S2_胜局',
+      ...SEASONS.flatMap((key) => {
+        const prefix = seasonShort(key);
+        return [`${prefix}_Ban率`, `${prefix}_Ban数`, `${prefix}_Pick率`, `${prefix}_Pick数`, `${prefix}_胜率`, `${prefix}_胜局`];
+      }),
       '合计_Ban率', '合计_Ban数', '合计_Pick率', '合计_Pick数', '合计_胜率', '合计_胜局'
     ];
     const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const lines = [header.map(quote).join(',')];
     for (const hero of rows) {
-      const s3 = hero.seasons.KPL2026S3;
-      const s2 = hero.seasons.KPL2026S2;
-      const total = hero.total;
+      const total = hero.total || {};
       lines.push([
         hero.name, heroRoles(hero)[0],
-        pct(s3.banRate), s3.bans, pct(s3.pickRate), s3.picks, pct(s3.winRate), s3.wins,
-        pct(s2.banRate), s2.bans, pct(s2.pickRate), s2.picks, pct(s2.winRate), s2.wins,
-        pct(total.banRate), total.bans, pct(total.pickRate), total.picks, pct(total.winRate), total.wins
+        ...SEASONS.flatMap((key) => {
+          const st = hero.seasons?.[key] || {};
+          return [pct(st.banRate), st.bans || 0, pct(st.pickRate), st.picks || 0, pct(st.winRate), st.wins || 0];
+        }),
+        pct(total.banRate), total.bans || 0, pct(total.pickRate), total.picks || 0, pct(total.winRate), total.wins || 0
       ].map(quote).join(','));
     }
     const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
@@ -7113,8 +7137,8 @@
   }
 
   function renderStandingsPanel() {
-    const seasons = ['KPL2026S3', 'KPL2026S2'];
-    if (!seasons.includes(state.standingsSeason)) state.standingsSeason = seasons[0];
+    const seasons = SEASONS;
+    if (!seasons.includes(state.standingsSeason)) state.standingsSeason = DEFAULT_SEASON;
     const table = state.data?.standings?.[state.standingsSeason];
     const seasonTabs = seasons.map((season) => {
       const info = state.data?.standings?.[season];
@@ -7331,7 +7355,7 @@
       if (!stats?.series?.played) continue;
       if (!best || stats.series.winRate > best.rate) best = { team, rate: stats.series.winRate, stats };
     }
-    const scopeLabel = season === ALL ? '两赛季' : seasonShort(season);
+    const scopeLabel = season === ALL ? '三赛季' : seasonShort(season);
     const totalSeries = season === ALL ? state.data.meta.totalSeries : meta.series;
     const totalGames = season === ALL ? state.data.meta.totalBattles : meta.battles;
 
@@ -7341,7 +7365,7 @@
           <div>
             <div class="page-kicker"><i></i><span>TEAM RECORDS · ${esc(scopeLabel)}</span></div>
             <h1 class="page-title">战队 <em>战绩</em></h1>
-            <p class="page-sub">系列赛胜率看结果，小局胜率看过程。两赛季合计将场次合并后重新计算，不平均两个百分比。</p>
+            <p class="page-sub">系列赛胜率看结果，小局胜率看过程。三赛季合计将场次合并后重新计算，不平均各赛季百分比。</p>
           </div>
           <div class="head-actions"><span class="tag gold">${teams.length} 支战队 · ${num(totalSeries)} 场系列赛</span></div>
         </div>
@@ -7376,9 +7400,10 @@
             <div class="panel-title" style="padding:2px 0"><span class="dot"></span>战队胜率总表</div>
             <span class="control-spacer"></span>
             <div class="legend-row">
+              <span class="legend-item"><i style="background:var(--green)"></i>2027 春季赛</span>
               <span class="legend-item"><i style="background:var(--blue)"></i>年度总决赛</span>
               <span class="legend-item"><i style="background:var(--red)"></i>夏季赛</span>
-              <span class="legend-item"><i style="background:var(--gold)"></i>两赛季合计</span>
+              <span class="legend-item"><i style="background:var(--gold)"></i>三赛季合计</span>
             </div>
           </div>
           <div class="table-scroll">
@@ -7386,13 +7411,12 @@
               <thead>
                 <tr class="group-row">
                   <th class="sticky-col">战队</th>
-                  <th class="group ${season === 'KPL2026S3' ? 'current' : ''}" colspan="2">2026 年度总决赛</th>
-                  <th class="group ${season === 'KPL2026S2' ? 'current' : ''}" colspan="2">2026 KPL 夏季赛</th>
-                  <th class="group ${season === ALL ? 'current' : 'total'}" colspan="2">两赛季合计</th>
+                  ${SEASONS.map((key) => `<th class="group ${season === key ? 'current' : ''}" colspan="2">${esc(seasonLabel(key))}</th>`).join('')}
+                  <th class="group ${season === ALL ? 'current' : 'total'}" colspan="2">三赛季合计</th>
                 </tr>
                 <tr class="col-row">
                   <th class="sticky-col">名称 / 缩写</th>
-                  ${['KPL2026S3', 'KPL2026S2', 'total'].map((scope) => `${teamSortHeader('系列赛', scope, 'series')}${teamSortHeader('小局', scope, 'games')}`).join('')}
+                  ${[...SEASONS, 'total'].map((scope) => `${teamSortHeader('系列赛', scope, 'series')}${teamSortHeader('小局', scope, 'games')}`).join('')}
                 </tr>
               </thead>
               <tbody id="teamTableBody">
@@ -7404,13 +7428,10 @@
                       <span class="team-name-cell"><strong>${esc(team.name)}</strong><small>${esc(team.short || '')}</small></span>
                     </div>
                   </td>
-                  ${teamRecordCell(team.seasons.KPL2026S3, 'series')}
-                  ${teamRecordCell(team.seasons.KPL2026S3, 'games')}
-                  ${teamRecordCell(team.seasons.KPL2026S2, 'series')}
-                  ${teamRecordCell(team.seasons.KPL2026S2, 'games')}
+                  ${SEASONS.map((key) => `${teamRecordCell(team.seasons?.[key], 'series')}${teamRecordCell(team.seasons?.[key], 'games')}`).join('')}
                   ${teamRecordCell(team.total, 'series')}
                   ${teamRecordCell(team.total, 'games')}
-                </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:34px;color:var(--dim)">当前赛季没有战队记录</td></tr>'}
+                </tr>`).join('') : `<tr><td colspan="${1 + 2 * (SEASONS.length + 1)}" style="text-align:center;padding:34px;color:var(--dim)">当前赛季没有战队记录</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -7624,7 +7645,7 @@
               <div class="method"><strong>Ban 率</strong><span>被 Ban 次数 ÷ 总小局数。分母按赛季独立计算。</span></div>
               <div class="method"><strong>Pick 率</strong><span>出场次数 ÷ 总小局数。同队同场只计一次。</span></div>
               <div class="method"><strong>英雄胜率</strong><span>出场胜局 ÷ 出场次数，不等于战队胜率。</span></div>
-              <div class="method"><strong>两赛季合计</strong><span>合并两季分子与分母后重算，避免百分比平均偏差。</span></div>
+              <div class="method"><strong>三赛季合计</strong><span>合并三季分子与分母后重算，避免百分比平均偏差。</span></div>
               <div class="method"><strong>搭档概率</strong><span>P(B|A) = A、B 同队同场局数 ÷ A 出场局数。</span></div>
               <div class="method"><strong>战队胜率</strong><span>系列赛按 BO 赛果，小局按每局胜方统计。</span></div>
               <div class="method"><strong>积分排行</strong><span>年度总决赛读取 KPL 官方大师组/精英组实时积分榜；夏季赛按官方常规赛赛果汇总，胜场=积分、净胜分=小局净胜。</span></div>
@@ -7935,8 +7956,8 @@
     const partners = buildPartnerRows(hero.id, ALL, season).rows.slice(0, 5);
     const appearances = (state.heroAppearances.get(hero.id) || []).filter((row) => season === ALL || row.season === season).slice(0, 8);
     const role = heroRoles(hero)[0];
-    const statCards = [['KPL2026S3', '2026 年度总决赛'], ['KPL2026S2', '2026 KPL 夏季赛'], [ALL, '两赛季合计']]
-      .map(([key, label]) => modalStatCard(label, heroStat(hero, key), season === key))
+    const statCards = [...SEASONS, ALL]
+      .map((key) => modalStatCard(key === ALL ? '三赛季合计' : seasonLabel(key), heroStat(hero, key), season === key))
       .join('');
     const positionRecord = Object.entries(hero.positionStats || {})
       .filter(([key]) => key !== 'total')
@@ -7973,13 +7994,14 @@
             <span class="player-badge">${esc(initial)}</span>
             <div class="player-main"><strong>${esc(row.playerName)}</strong><small>${esc(row.position || '选手')} · 合计 ${row.total?.games || 0} 局 · ${row.total?.wins || 0} 胜</small></div>
             <div class="player-splits">
+              <div class="player-split-wrap" title="2027 KPL 春季赛"><span>春季</span>${split(row.seasons?.KPL2027S1)}</div>
               <div class="player-split-wrap" title="2026 年度总决赛"><span>年度</span>${split(row.seasons?.KPL2026S3)}</div>
               <div class="player-split-wrap" title="2026 KPL 夏季赛"><span>夏季</span>${split(row.seasons?.KPL2026S2)}</div>
               <div class="player-split-wrap total"><span>合计</span>${split(row.total)}</div>
             </div>
           </div>`;
         }).join('')
-      : '<div class="empty-state" style="padding:18px"><strong>该战队没有选手使用记录</strong>可切换其他战队查看；数据仅统计 2026 两个赛季。</div>';
+      : '<div class="empty-state" style="padding:18px"><strong>该战队没有选手使用记录</strong>可切换其他战队查看；数据仅统计三赛季。</div>';
 
     showModal(`
       <div class="hero-banner">
@@ -8003,7 +8025,7 @@
             <select class="control-select compact-select" id="heroTeamSelect" aria-label="选择战队查看队员使用情况">${teamOptionsHtml}</select>
           </div>
           <div class="player-stat-list">${playerRows}</div>
-          <div class="player-stat-note">仅统计 2026 年度总决赛、2026 KPL 夏季赛及两赛季合计；选手按官方逐局出场记录汇总。</div>
+          <div class="player-stat-note">仅统计 2027 KPL 春季赛、2026 年度总决赛、2026 KPL 夏季赛及三赛季合计；选手按官方逐局出场记录汇总。</div>
         </div>
         <div class="modal-section">
           <div class="section-label"><h3>最佳搭档</h3><span>全 KPL · ${esc(seasonLabel(season))}</span></div>
@@ -8021,6 +8043,7 @@
   }
 
   function teamSeasonFallback(team) {
+    if (team.seasons?.KPL2027S1?.games.played) return 'KPL2027S1';
     if (team.seasons?.KPL2026S3?.games.played) return 'KPL2026S3';
     if (team.seasons?.KPL2026S2?.games.played) return 'KPL2026S2';
     return ALL;
@@ -8143,6 +8166,7 @@
             <span class="player-badge">${esc((row.playerName || '?').slice(0, 1))}</span>
             <div class="player-main"><strong>${esc(row.playerName)}</strong><small>${esc(row.position || '选手')} · 合计 ${row.total?.games || 0} 局</small></div>
             <div class="player-splits">
+              <div class="player-split-wrap" title="2027 KPL 春季赛"><span>春季</span>${split(row.seasons?.KPL2027S1)}</div>
               <div class="player-split-wrap" title="2026 年度总决赛"><span>年度</span>${split(row.seasons?.KPL2026S3)}</div>
               <div class="player-split-wrap" title="2026 KPL 夏季赛"><span>夏季</span>${split(row.seasons?.KPL2026S2)}</div>
               <div class="player-split-wrap total"><span>合计</span>${split(row.total)}</div>
@@ -8173,7 +8197,7 @@
 
     body.innerHTML = `
       <div class="modal-tabs">
-        ${['KPL2026S3', 'KPL2026S2', ALL].map((key) => `<button type="button" class="${season === key ? 'is-active' : ''}" data-team-season="${key}">${key === ALL ? '两赛季合计' : seasonShort(key)}</button>`).join('')}
+        ${[...SEASONS, ALL].map((key) => `<button type="button" class="${season === key ? 'is-active' : ''}" data-team-season="${key}">${key === ALL ? '三赛季合计' : seasonShort(key)}</button>`).join('')}
       </div>
       <div class="detail-kpis">
         <div class="detail-kpi"><span>系列赛战绩</span><b>${record(stats?.series?.wins || 0, stats?.series?.losses || 0)}</b><small>${pct(stats?.series?.winRate ?? null)} 胜率</small></div>
@@ -8187,7 +8211,7 @@
           <select class="control-select compact-select" id="teamHeroSelect" aria-label="选择英雄查看队员历史胜率">${heroOptions}</select>
         </div>
         <div class="player-stat-list">${playerRows}</div>
-        <div class="player-stat-note">仅统计 2026 年度总决赛、2026 KPL 夏季赛及两赛季合计；数据随官方快照增量更新。</div>
+        <div class="player-stat-note">仅统计 2027 KPL 春季赛、2026 年度总决赛、2026 KPL 夏季赛及三赛季合计；数据随官方快照增量更新。</div>
       </div>
       <div class="modal-section" style="margin-top:16px">
         <div class="section-label team-series-head">

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """KPL BP Studio data pipeline.
 
 Pulls official Tencent Honor of Kings competition data (the same public
@@ -1830,7 +1830,7 @@ def compute_snapshot(
             ],
             "seasonOrder": sorted(seasons, key=lambda key: seasons[key]["order"]),
             "seasons": season_meta,
-            "combinedLabel": "两赛季合计",
+            "combinedLabel": "三赛季合计",
             "totalSeries": total_series,
             "totalBattles": total_battles,
             "totalSchedule": len(schedule),

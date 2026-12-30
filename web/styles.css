@@ -1585,7 +1585,7 @@ select option { background: #101a28; color: var(--text); }
 .player-main { min-width: 0; }
 .player-main strong { display: block; color: var(--text); font-size: 11px; }
 .player-main small { display: block; margin-top: 1px; color: var(--dim); font-size: 8.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-splits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.player-splits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .player-split-wrap { display: flex; align-items: center; gap: 5px; padding: 3px 5px; border-radius: 5px; background: rgba(0,0,0,.14); }
 .player-split-wrap > span { color: var(--dim); font-size: 7.5px; flex: 0 0 auto; }
 .player-split-wrap.total { background: rgba(232,185,104,.06); }
